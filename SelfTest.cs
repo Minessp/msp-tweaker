@@ -34,6 +34,7 @@ static class SelfTest
         var b = Sys.ParseBcd(bcd.Replace("\n", "\r\n"));
         Check(b["hypervisorlaunchtype"] == "Auto" && b.ContainsKey("USEPLATFORMCLOCK") && b.Count == 4, "ParseBcd skips the header and handles CRLF");
 
+        Check(Catalog.All.Select(t => t.Id).Distinct().Count() == Catalog.All.Length, "tweak ids are unique (they key the backups)");
         Check(Sys.Encode(Sys.Decode("dword:2")) == "dword:2" && Sys.Decode("sz:a=1;b") is "a=1;b" && Sys.Decode(null) is null, "backup Encode/Decode");
 
         string[] ini = [";META", "[A]", "bX=1", "bXY=2", "", "[B]", "bX=3", ""];

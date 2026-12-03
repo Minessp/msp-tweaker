@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../state.svelte';
-  import { tw, tone, statusKey, canToggle, toggle, type Tweak } from '../tweaks.svelte';
+  import { tw, tone, statusKey, canToggle, toggle, impactKey, type Tweak } from '../tweaks.svelte';
+  import ImpactMeter from './ImpactMeter.svelte';
   import Icon from './Icon.svelte';
   import Switch from './Switch.svelte';
 
@@ -27,6 +28,7 @@
             <span class="when">{tk.when}</span>
           </div>
           <span class="glyphs">
+            <ImpactMeter impact={tk.impact} label={t(impactKey(tk.impact))} />
             {#if tk.stripe !== 'none'}<span class="risk {tk.stripe}" title={t(tk.stripe === 'black' ? 'riskBlack' : 'riskRed')}><Icon name="alert" size={16} /></span>{/if}
             {#if tk.reboot}<span title={t('reboot')}><Icon name="reboot" size={16} /></span>{/if}
           </span>
@@ -67,7 +69,7 @@
   .title { font-weight: 500; }
   .when { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .glyphs { display: flex; gap: 6px; color: var(--faint); }
+  .glyphs { flex: none; width: 64px; display: flex; align-items: center; gap: 8px; color: var(--faint); }
   .risk.red { color: var(--warn); }
   .risk.black { color: var(--bad); }
 

@@ -12,9 +12,9 @@
   const ramPct = $derived(live.ramTotal ? (100 * live.ramUsed) / live.ramTotal : 0);
   const g = (mb: number) => (mb / 1024).toFixed(1);
 
-  // safe = no driver, kernel or security change; those stay one-by-one with their own confirmation
+  // safe = measured gain with no driver, kernel or security change; the rest have a case or a cost to read first
   const todo = $derived(tw.list.filter((x) => tone(x.id) === 'todo'));
-  const safe = $derived(todo.filter((x) => x.stripe === 'none'));
+  const safe = $derived(todo.filter((x) => x.stripe === 'none' && x.impact === 'measured'));
   const risky = $derived(todo.length - safe.length);
 
   let batch = $state<Tweak[]>([]);

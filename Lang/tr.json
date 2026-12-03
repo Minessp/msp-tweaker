@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "Yeniden başlatmadan sonra etkili olur",
 "Pick a tweak to see what it does and exactly what it changes.": "Ne yaptığını ve tam olarak neyi değiştirdiğini görmek için bir ayar seçin.",
 "Apply {0} safe tweaks": "{0} güvenli ayarı uygula",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "{0} tanesi daha sürücülere, çekirdeğe veya güvenliğe dokunuyor. Tek tek açıp dezavantajlarını okuyun.",
 "Processor load": "İşlemci yükü",
 "Memory in use": "Kullanılan bellek",
 "Done": "Tamamlandı",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "{0} ms koru",
 "msp-tweaker holds {0} ms": "msp-tweaker {0} ms tutuyor",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "Başka bir uygulama daha ince bir zamanlayıcı istiyor, bu yüzden Windows {0} ms'de çalışıyor.",
-"Dashed line: 1 ms target": "Kesikli çizgi: 1 ms hedefi"
+"Dashed line: 1 ms target": "Kesikli çizgi: 1 ms hedefi",
+"Measured gain": "Ölçülmüş kazanç",
+"The effect was measured; the source is in What it does.": "Etki ölçüldü; kaynak Ne yapar bölümünde.",
+"Depends on your setup": "Sisteminize bağlı",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "Yalnızca Ne zaman işe yarar bölümündeki durumda yardımcı olur; aksi halde hiçbir şey değişmez.",
+"Small gain": "Küçük kazanç",
+"Real but small; you may not feel it in game.": "Gerçek ama küçük; oyunda hissetmeyebilirsiniz.",
+"Debated": "Tartışmalı",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "Testler çelişiyor ve bazıları kötüleşme ölçtü. Kendi oyununuzda ölçün, kötüleşirse geri alın.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "{0} tanesi daha yalnızca bazı durumlarda işe yarıyor, tartışmalı ya da sürücülere ve güvenliğe dokunuyor. Tek tek açıp dezavantajlarını okuyun."
 }

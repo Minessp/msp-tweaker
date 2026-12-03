@@ -24,6 +24,7 @@ static class TweakApi
             tradeoffs = t.Contraindication.ToString(),
             change = t.Dosage.ToString(),
             reboot = t.Reboot,
+            impact = t.Impact.ToString().ToLowerInvariant(),
         }));
 
         b.On("tweak.state", p => Read(Find(p.Str("id"))));

@@ -5,6 +5,7 @@ import { t } from './state.svelte';
 export type Tweak = {
   id: string; game: boolean; group: string; stripe: 'none' | 'red' | 'black';
   title: string; when: string; what: string; tradeoffs: string; change: string; reboot: boolean;
+  impact: 'measured' | 'situational' | 'small' | 'debated';
 };
 export type TState = { state: boolean | null; backup: boolean; error?: string | null };
 export type StepId = 'restore' | 'write' | 'undo' | 'verify';
@@ -115,3 +116,5 @@ export async function toggle(tk: Tweak) {
 export async function reboot() {
   if (await confirm({ title: t('rebootAsk'), body: t('rebootBody'), ok: t('rebootNow') })) call('sys.reboot');
 }
+
+export const impactKey = (i: string) => 'imp' + i[0].toUpperCase() + i.slice(1);

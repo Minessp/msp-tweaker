@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "Ισχύει μετά από επανεκκίνηση",
 "Pick a tweak to see what it does and exactly what it changes.": "Επιλέξτε μια ρύθμιση για να δείτε τι κάνει και τι ακριβώς αλλάζει.",
 "Apply {0} safe tweaks": "Εφαρμογή {0} ασφαλών ρυθμίσεων",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Άλλες {0} αγγίζουν προγράμματα οδήγησης, τον πυρήνα ή την ασφάλεια. Ανοίξτε τες μία μία και διαβάστε τα μειονεκτήματα.",
 "Processor load": "Φόρτος επεξεργαστή",
 "Memory in use": "Μνήμη σε χρήση",
 "Done": "Ολοκληρώθηκε",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "Διατήρηση {0} ms",
 "msp-tweaker holds {0} ms": "Το msp-tweaker κρατά {0} ms",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "Μια άλλη εφαρμογή ζητά πιο λεπτό χρονόμετρο, οπότε τα Windows τρέχουν στα {0} ms.",
-"Dashed line: 1 ms target": "Διακεκομμένη γραμμή: στόχος 1 ms"
+"Dashed line: 1 ms target": "Διακεκομμένη γραμμή: στόχος 1 ms",
+"Measured gain": "Μετρημένο όφελος",
+"The effect was measured; the source is in What it does.": "Το αποτέλεσμα μετρήθηκε· η πηγή είναι στο Τι κάνει.",
+"Depends on your setup": "Εξαρτάται από το σύστημά σας",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "Βοηθά μόνο στην περίπτωση του Πότε βοηθά· αλλιώς δεν αλλάζει τίποτα.",
+"Small gain": "Μικρό όφελος",
+"Real but small; you may not feel it in game.": "Πραγματικό αλλά μικρό· ίσως δεν το νιώσετε στο παιχνίδι.",
+"Debated": "Αμφιλεγόμενο",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "Τα τεστ διαφωνούν, και κάποια μέτρησαν χειροτέρευση. Μετρήστε στο δικό σας παιχνίδι και επαναφέρετε αν χειροτερέψει.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "Άλλες {0} βοηθούν μόνο σε ορισμένες περιπτώσεις, είναι αμφιλεγόμενες ή αγγίζουν προγράμματα οδήγησης και ασφάλεια. Ανοίξτε τες μία μία και διαβάστε τα μειονεκτήματα."
 }

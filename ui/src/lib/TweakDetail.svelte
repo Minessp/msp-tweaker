@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../state.svelte';
-  import { tw, tone, statusKey, canToggle, toggle, reboot, type Tweak } from '../tweaks.svelte';
+  import { tw, tone, statusKey, canToggle, toggle, reboot, impactKey, type Tweak } from '../tweaks.svelte';
+  import ImpactMeter from './ImpactMeter.svelte';
   import Icon from './Icon.svelte';
   import Timeline from './Timeline.svelte';
 
@@ -15,6 +16,7 @@
   <header>
     <span class="status {tone(tk.id)}">{t(statusKey(tk.id))}</span>
     <h2>{tk.title}</h2>
+    <p class="impact {tk.impact}"><ImpactMeter impact={tk.impact} /><b>{t(impactKey(tk.impact))}.</b> {t(impactKey(tk.impact) + 'Body')}</p>
     {#if tk.stripe !== 'none'}
       <p class="risk {tk.stripe}"><Icon name="alert" size={16} />{t(tk.stripe === 'black' ? 'riskBlack' : 'riskRed')}</p>
     {/if}
@@ -56,6 +58,9 @@
   .status.ok { color: var(--ok); }
   .status.bad { color: var(--bad); }
   .status.warn { color: var(--warn); }
+  .impact { display: flex; gap: 8px; align-items: baseline; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .impact b { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .impact.debated b { color: var(--warn); }
   .risk { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; font-size: 13px; color: var(--warn); }
   .risk.black { color: var(--bad); }
   .risk :global(svg) { flex: none; margin-top: 2px; }

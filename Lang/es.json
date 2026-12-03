@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "Surte efecto tras reiniciar",
 "Pick a tweak to see what it does and exactly what it changes.": "Elige un ajuste para ver qué hace y qué cambia exactamente.",
 "Apply {0} safe tweaks": "Aplicar {0} ajustes seguros",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Otros {0} tocan controladores, el kernel o la seguridad. Ábrelos uno a uno y lee las desventajas.",
 "Processor load": "Carga del procesador",
 "Memory in use": "Memoria en uso",
 "Done": "Listo",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "Mantener {0} ms",
 "msp-tweaker holds {0} ms": "msp-tweaker mantiene {0} ms",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "Otra app pide un temporizador más fino, así que Windows funciona a {0} ms.",
-"Dashed line: 1 ms target": "Línea discontinua: objetivo de 1 ms"
+"Dashed line: 1 ms target": "Línea discontinua: objetivo de 1 ms",
+"Measured gain": "Ganancia medida",
+"The effect was measured; the source is in What it does.": "El efecto se midió; la fuente está en Qué hace.",
+"Depends on your setup": "Depende de tu equipo",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "Solo ayuda en el caso de Cuándo ayuda; fuera de él no cambia nada.",
+"Small gain": "Ganancia pequeña",
+"Real but small; you may not feel it in game.": "Real pero pequeña; puede que no la notes en el juego.",
+"Debated": "Discutido",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "Las pruebas no coinciden, y algunas midieron un empeoramiento. Mide en tu juego y revierte si empeora.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "Otros {0} solo ayudan en algunos casos, son discutidos o tocan controladores y seguridad. Ábrelos uno a uno y lee las desventajas."
 }

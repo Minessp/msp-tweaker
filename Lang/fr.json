@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "Effectif après redémarrage",
 "Pick a tweak to see what it does and exactly what it changes.": "Choisissez un réglage pour voir ce qu'il fait et ce qu'il modifie exactement.",
 "Apply {0} safe tweaks": "Appliquer {0} réglages sûrs",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "{0} autres touchent aux pilotes, au noyau ou à la sécurité. Ouvrez-les un par un et lisez les inconvénients.",
 "Processor load": "Charge du processeur",
 "Memory in use": "Mémoire utilisée",
 "Done": "Terminé",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "Conserver {0} ms",
 "msp-tweaker holds {0} ms": "msp-tweaker maintient {0} ms",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "Une autre app demande un minuteur plus fin, donc Windows tourne à {0} ms.",
-"Dashed line: 1 ms target": "Ligne pointillée : cible de 1 ms"
+"Dashed line: 1 ms target": "Ligne pointillée : cible de 1 ms",
+"Measured gain": "Gain mesuré",
+"The effect was measured; the source is in What it does.": "L'effet a été mesuré ; la source est dans Ce que ça fait.",
+"Depends on your setup": "Dépend de votre configuration",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "N'aide que dans le cas décrit sous Quand ça aide ; sinon rien ne change.",
+"Small gain": "Petit gain",
+"Real but small; you may not feel it in game.": "Réel mais faible ; vous ne le sentirez peut-être pas en jeu.",
+"Debated": "Controversé",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "Les tests divergent, et certains l'ont mesuré pire. Mesurez dans votre jeu et annulez si c'est pire.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "{0} autres n'aident que dans certains cas, sont controversés ou touchent aux pilotes et à la sécurité. Ouvrez-les un par un et lisez les inconvénients."
 }

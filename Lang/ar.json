@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "يسري بعد إعادة التشغيل",
 "Pick a tweak to see what it does and exactly what it changes.": "اختر تعديلاً لترى ما يفعله وما الذي يغيّره بالضبط.",
 "Apply {0} safe tweaks": "تطبيق {0} من التعديلات الآمنة",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "{0} أخرى تمس برامج التشغيل أو النواة أو الأمان. افتحها واحدًا تلو الآخر واقرأ السلبيات.",
 "Processor load": "حمل المعالج",
 "Memory in use": "الذاكرة المستخدمة",
 "Done": "تم",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "الإبقاء على {0} مللي ثانية",
 "msp-tweaker holds {0} ms": "يحافظ msp-tweaker على {0} مللي ثانية",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "يطلب تطبيق آخر مؤقتًا أدق، لذا يعمل Windows على {0} مللي ثانية.",
-"Dashed line: 1 ms target": "الخط المتقطع: الهدف 1 مللي ثانية"
+"Dashed line: 1 ms target": "الخط المتقطع: الهدف 1 مللي ثانية",
+"Measured gain": "مكسب مُقاس",
+"The effect was measured; the source is in What it does.": "تم قياس التأثير؛ المصدر في قسم ماذا يفعل.",
+"Depends on your setup": "يعتمد على جهازك",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "يفيد فقط في الحالة المذكورة في متى يفيد؛ وإلا فلا يغيّر شيئًا.",
+"Small gain": "مكسب صغير",
+"Real but small; you may not feel it in game.": "حقيقي لكنه صغير؛ قد لا تشعر به في اللعبة.",
+"Debated": "مُختلَف عليه",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "الاختبارات متضاربة، وبعضها قاس تراجعًا. قِس في لعبتك وتراجع إن ساءت النتائج.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "{0} أخرى لا تفيد إلا في بعض الحالات أو مُختلَف عليها أو تمس برامج التشغيل والأمان. افتحها واحدًا تلو الآخر واقرأ السلبيات."
 }

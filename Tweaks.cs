@@ -4,11 +4,14 @@ namespace MspTweaker;
 
 public enum Stripe { None, Red, Black }
 
+/// How sure the gain is: Measured (sourced), Situational (only in the case described), Small (real but minor), Debated (tests disagree, some measured worse).
+public enum Impact { Measured, Situational, Small, Debated }
+
 /// State: true = already optimal, false = Windows default, null = not applicable to this PC.
 public sealed record Tweak(
     string Id, Loc Group, Stripe Stripe, Loc Title,
     Loc Indication, Loc Effect, Loc Contraindication, Loc Dosage,
-    bool Reboot, Func<bool?> State, Action<string> ApplyTo)
+    bool Reboot, Func<bool?> State, Action<string> ApplyTo, Impact Impact = Impact.Measured)
 {
     public void Apply() => ApplyTo(Id);
     public void Revert() => Backup.Restore(Id);
@@ -216,7 +219,7 @@ static class Catalog
             id => FnSet(id, (FnUser, "FrameRateLimit", $"{Math.Floor(Sys.RefreshRate() * 0.97):0}.000000"))),
     ];
 
-    // replaced by the deep catalog (2026-11-23): obvious or unmeasured; kept so earlier Applies stay revertible
+    // the first catalog (before 2026-11-23); shown again since 2026-12-03 with an honest impact tag
     static readonly Tweak[] Old =
     [
         new("plan", Power, Stripe.None,
@@ -449,7 +452,7 @@ static class Catalog
                 Sys.IniSet(id, Sys.FortniteIni, k.Section, k.Key, k.Value);
     }
 
-    // dropped for lack of measured gain; listed only while their backup exists so Revert still works
+    // dropped once for lack of measured gain; shown again since 2026-12-03, tagged Debated or Situational
     static readonly Tweak[] Retired =
     [
         new("moderation", Network, Stripe.Red,
@@ -490,5 +493,346 @@ static class Catalog
             }),
     ];
 
-    public static readonly Tweak[] All = [.. Active, .. Old.Concat(Retired).Where(t => Backup.Has(t.Id))];
+    static readonly Loc Priority = new("Priority", "Prioridade"), Services = new("Services", "Serviços"),
+                        Input = new("Input", "Entrada"), Storage = new("Memory and disk", "Memória e disco");
+
+    const string PowerKey = @"HKLM\SYSTEM\CurrentControlSet\Control\Power";
+    const string Throttling = PowerKey + @"\PowerThrottling";
+    const string Multimedia = @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
+    const string GamesTask = Multimedia + @"\Tasks\Games";
+    const string PriorityControl = @"HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl";
+    const string Ifeo = @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\";
+    const string TcpIfaces = @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\";
+    const string FileSystem = @"HKLM\SYSTEM\CurrentControlSet\Control\FileSystem";
+    const string Mouse = @"HKCU\Control Panel\Mouse", Keyboard = @"HKCU\Control Panel\Keyboard";
+    const string GameBar = @"HKCU\Software\Microsoft\GameBar";
+    const string AppPrivacy = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy";
+    const string UsbSub = "2a737441-1930-4402-8d77-b2bebba308a3", UsbSuspend = "48e6b7a6-50f5-4782-a5d4-53bb8f07e226";
+
+    // shipping executables of the games with a published process name
+    static readonly string[] GameExes = ["FortniteClient-Win64-Shipping.exe", "cs2.exe", "VALORANT-Win64-Shipping.exe", "r5apex.exe", "r5apex_dx12.exe", "GTA5.exe"];
+    static readonly string[] XboxServices = ["XblAuthManager", "XblGameSave", "XboxNetApiSvc"];
+    static readonly string[] PrintServices = ["Spooler", "Fax"];
+
+    static bool RegIs(string path, string name, object value) => Equals(Sys.RegGet(path, name), value);
+
+    // from the TL Optimizer gap review (2026-12-03): performance, network and services only; each says how sure the gain is
+    static readonly Tweak[] Extra =
+    [
+        new("usb-suspend", Power, Stripe.None,
+            new("USB without selective suspend", "USB sem suspensão seletiva"),
+            new("A mouse, headset or wireless dongle that lags for a moment or disconnects after being idle.",
+                "Mouse, headset ou receptor sem fio que engasga por um instante ou desconecta depois de ficar parado."),
+            new("Windows puts idle USB ports to sleep. Waking one adds a short delay, and some devices do not come back cleanly. Off, the ports stay powered.",
+                "O Windows põe portas USB ociosas para dormir. Acordar uma porta adiciona um pequeno atraso, e alguns dispositivos não voltam direito. Desligado, as portas ficam sempre alimentadas."),
+            new("A little more power on laptops. Applies to the active power plan; switching plans needs applying again.",
+                "Um pouco mais de consumo em notebooks. Vale para o plano de energia ativo; ao trocar de plano, aplique de novo."),
+            Same($"powercfg /setacvalueindex SCHEME_CURRENT {UsbSub} {UsbSuspend} 0\npowercfg /setdcvalueindex SCHEME_CURRENT {UsbSub} {UsbSuspend} 0"),
+            false,
+            () => Sys.PowerGet(UsbSub, UsbSuspend) == (0, 0),
+            id => Sys.PowerSet(id, UsbSub, UsbSuspend, 0),
+            Impact.Situational),
+
+        new("throttling", Power, Stripe.None,
+            new("Power throttling off", "Power throttling desligado"),
+            new("Laptops and hybrid CPUs (Intel 12th gen and newer) streaming or recording while playing, or games that lose fps when another window has focus.",
+                "Notebooks e CPUs híbridas (Intel 12ª geração em diante) fazendo stream ou gravando enquanto jogam, ou jogos que perdem fps quando outra janela está em foco."),
+            new("Windows runs work it considers background at lower clocks or on efficient cores. A game behind another window, or OBS and Discord, can get caught by it. Off, every process runs at full speed.",
+                "O Windows roda o que considera segundo plano com clock menor ou nos núcleos de eficiência. Um jogo atrás de outra janela, ou OBS e Discord, podem cair nisso. Desligado, todo processo roda em velocidade cheia."),
+            new("Higher power draw and less battery life. Desktops without hybrid cores see little change.",
+                "Mais consumo e menos bateria. Desktops sem núcleos híbridos mudam pouco."),
+            Same(Throttling + @"\PowerThrottlingOff = 1"),
+            false,
+            () => RegIs(Throttling, "PowerThrottlingOff", 1),
+            id => Sys.RegSet(id, Throttling, "PowerThrottlingOff", 1),
+            Impact.Situational),
+
+        new("idle-off", Power, Stripe.Red,
+            new("Processor idle states off", "Estados de ociosidade do processador desligados"),
+            new("Only for latency tests on a desktop with strong cooling.",
+                "Só para testes de latência num desktop com boa refrigeração."),
+            new("Stops the cores from entering C-states, so they never take time to wake. It lowers wake-up latency in synthetic tests.",
+                "Impede os núcleos de entrar em C-states, então eles nunca levam tempo para acordar. Reduz a latência de despertar em testes sintéticos."),
+            new("Every core runs at full power all the time: much more heat and power. Modern Ryzen and Intel CPUs boost higher when some cores idle, so games can get slower. Measure before keeping it.",
+                "Todos os núcleos ficam em potência cheia o tempo todo: muito mais calor e consumo. Ryzen e Intel modernos sobem mais o clock quando alguns núcleos descansam, então jogos podem ficar mais lentos. Meça antes de manter."),
+            Same("powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR IDLEDISABLE 1"),
+            false,
+            () => Sys.PowerGet("SUB_PROCESSOR", "IDLEDISABLE").Ac == 1,
+            id => Sys.PowerSet(id, "SUB_PROCESSOR", "IDLEDISABLE", 1),
+            Impact.Debated),
+
+        new("game-priority", Priority, Stripe.None,
+            new("High CPU priority for games", "Prioridade alta de CPU para jogos"),
+            new("CPU-bound games (Fortnite, CS2, Valorant, Apex, GTA V) with Discord, a browser or OBS open.",
+                "Jogos limitados pela CPU (Fortnite, CS2, Valorant, Apex, GTA V) com Discord, navegador ou OBS abertos."),
+            new("Windows starts these games at High priority instead of Normal, so their threads win when the CPU is busy. With nothing else running, nothing changes.",
+                "O Windows abre estes jogos com prioridade Alta em vez de Normal, então as threads deles ganham quando a CPU está ocupada. Sem mais nada rodando, nada muda."),
+            new("Background apps (stream encoders, voice chat) get less CPU while you play. Never Realtime, which can freeze input.",
+                "Apps em segundo plano (encoder de stream, chat de voz) ganham menos CPU enquanto você joga. Nunca Tempo real, que pode travar a entrada."),
+            new(string.Join("\n", GameExes.Select(e => Ifeo + e + @"\PerfOptions\CpuPriorityClass = 3")), string.Join("\n", GameExes.Select(e => Ifeo + e + @"\PerfOptions\CpuPriorityClass = 3"))),
+            false,
+            () => GameExes.All(e => RegIs(Ifeo + e + @"\PerfOptions", "CpuPriorityClass", 3)),
+            id => { foreach (var e in GameExes) Sys.RegSet(id, Ifeo + e + @"\PerfOptions", "CpuPriorityClass", 3); },
+            Impact.Situational),
+
+        new("mmcss", Priority, Stripe.None,
+            new("Multimedia scheduler: game profile", "Agendador multimídia: perfil de jogos"),
+            new("Games that register their threads with the Windows multimedia scheduler (MMCSS); few do.",
+                "Jogos que registram as threads no agendador multimídia do Windows (MMCSS); poucos fazem isso."),
+            new("Raises the Games task to the High scheduling category with GPU priority 8, and lowers the CPU share reserved for background work from 20% to 10%.",
+                "Coloca a tarefa Games na categoria de agendamento Alta com prioridade de GPU 8, e baixa a fatia de CPU reservada para o segundo plano de 20% para 10%."),
+            new("Does nothing for games that do not use MMCSS, which is most of them. Public tests show no consistent fps change.",
+                "Não faz nada em jogos que não usam MMCSS, que são a maioria. Testes públicos não mostram mudança consistente de fps."),
+            Same(GamesTask + "\\Scheduling Category = High\n" + GamesTask + "\\GPU Priority = 8\n" + GamesTask + "\\Priority = 6\n" + Multimedia + "\\SystemResponsiveness = 10"),
+            false,
+            () => RegIs(GamesTask, "Scheduling Category", "High") && RegIs(GamesTask, "GPU Priority", 8) && RegIs(Multimedia, "SystemResponsiveness", 10),
+            id =>
+            {
+                Sys.RegSet(id, GamesTask, "Scheduling Category", "High");
+                Sys.RegSet(id, GamesTask, "GPU Priority", 8);
+                Sys.RegSet(id, GamesTask, "Priority", 6);
+                Sys.RegSet(id, Multimedia, "SystemResponsiveness", 10);
+            },
+            Impact.Debated),
+
+        new("win32prio", Priority, Stripe.None,
+            new("Foreground boost with short time slices", "Reforço do primeiro plano com fatias curtas"),
+            new("CPU-bound games competing with background work.",
+                "Jogos limitados pela CPU disputando com trabalho em segundo plano."),
+            new("Win32PrioritySeparation 0x26: short, variable time slices and a 3x longer slice for the window in focus. The Windows default (2) gives the focused window less of an edge.",
+                "Win32PrioritySeparation 0x26: fatias de tempo curtas e variáveis, e uma fatia 3x maior para a janela em foco. O padrão do Windows (2) dá menos vantagem à janela em foco."),
+            new("Results vary: some tests show smoother frame times, others none or worse. Background tasks run a bit slower while a game has focus.",
+                "Os resultados variam: alguns testes mostram tempo de quadro mais estável, outros nada ou pior. Tarefas em segundo plano ficam um pouco mais lentas com o jogo em foco."),
+            Same(PriorityControl + @"\Win32PrioritySeparation = 0x26"),
+            false,
+            () => RegIs(PriorityControl, "Win32PrioritySeparation", 0x26),
+            id => Sys.RegSet(id, PriorityControl, "Win32PrioritySeparation", 0x26),
+            Impact.Debated),
+
+        new("net-throttling", Network, Stripe.None,
+            new("Network throttling off", "Limitação de rede desligada"),
+            new("Downloads or LAN transfers that slow down while music or video plays.",
+                "Downloads ou transferências na rede local que ficam lentos enquanto toca música ou vídeo."),
+            new("While media plays, Windows limits how many non-media packets it processes per millisecond, to protect audio. Off, the limit goes away.",
+                "Enquanto toca mídia, o Windows limita quantos pacotes não-multimídia processa por milissegundo, para proteger o áudio. Desligado, o limite some."),
+            new("Measured to raise throughput, not to lower game ping; some users measured more DPC latency with it off. Revert if audio crackles.",
+                "Medido como ganho de vazão, não de ping no jogo; alguns usuários mediram mais latência DPC com ele desligado. Reverta se o áudio estalar."),
+            Same(Multimedia + @"\NetworkThrottlingIndex = 0xFFFFFFFF"),
+            false,
+            () => Sys.RegGet(Multimedia, "NetworkThrottlingIndex") is int v && unchecked((uint)v) == 0xFFFFFFFF,
+            id => Sys.RegSet(id, Multimedia, "NetworkThrottlingIndex", unchecked((int)0xFFFFFFFF)),
+            Impact.Debated),
+
+        new("nagle", Network, Stripe.None,
+            new("Nagle's algorithm off", "Algoritmo de Nagle desligado"),
+            new("Games that talk to their server over TCP: many MMOs, Minecraft Java, and some older online games.",
+                "Jogos que falam com o servidor por TCP: muitos MMOs, Minecraft Java e alguns jogos online antigos."),
+            new("TCP normally holds small packets to bundle them and delays acknowledgements. Off, each packet goes out at once, which removes up to about 200 ms of added delay on those games.",
+                "O TCP normalmente segura pacotes pequenos para juntá-los e atrasa as confirmações. Desligado, cada pacote sai na hora, o que tira até uns 200 ms de atraso nesses jogos."),
+            new("Most shooters use UDP and see no change. A little more upload traffic. Applies to the adapters present now.",
+                "A maioria dos jogos de tiro usa UDP e não muda nada. Um pouco mais de tráfego de envio. Vale para as placas de rede presentes agora."),
+            new(TcpIfaces + "{adapter}\\TcpAckFrequency = 1\n" + TcpIfaces + "{adapter}\\TCPNoDelay = 1",
+                TcpIfaces + "{placa}\\TcpAckFrequency = 1\n" + TcpIfaces + "{placa}\\TCPNoDelay = 1"),
+            true,
+            () => Sys.Nics() is { Count: > 0 } n ? n.All(x => RegIs(TcpIfaces + x.Guid, "TcpAckFrequency", 1) && RegIs(TcpIfaces + x.Guid, "TCPNoDelay", 1)) : null,
+            id =>
+            {
+                foreach (var x in Sys.Nics())
+                {
+                    Sys.RegSet(id, TcpIfaces + x.Guid, "TcpAckFrequency", 1);
+                    Sys.RegSet(id, TcpIfaces + x.Guid, "TCPNoDelay", 1);
+                }
+            },
+            Impact.Situational),
+
+        new("nic-power", Network, Stripe.Red,
+            new("Network adapter stays powered", "Placa de rede sempre ligada"),
+            new("Connection that drops after the PC idles, or a slow first ping after a break.",
+                "Conexão que cai depois que o PC fica ocioso, ou primeiro ping lento depois de uma pausa."),
+            new("Clears “Allow the computer to turn off this device to save power” on each physical adapter, so Windows never powers it down.",
+                "Desmarca “Permitir que o computador desligue este dispositivo para economizar energia” em cada placa física, então o Windows nunca a desliga."),
+            new("A little more power, mostly on laptops. Wake-on-LAN settings are kept.",
+                "Um pouco mais de consumo, principalmente em notebooks. As opções de Wake-on-LAN são mantidas."),
+            new("{adapter class key}\\PnPCapabilities = 24", "{chave de classe da placa}\\PnPCapabilities = 24"),
+            true,
+            () => Sys.Nics() is { Count: > 0 } n ? n.All(x => RegIs(x.ClassKey, "PnPCapabilities", 24)) : null,
+            id => { foreach (var x in Sys.Nics()) Sys.RegSet(id, x.ClassKey, "PnPCapabilities", 24); },
+            Impact.Situational),
+
+        new("hibernate", Storage, Stripe.None,
+            new("Hibernation and Fast Startup off", "Hibernação e Inicialização rápida desligadas"),
+            new("Desktops, and anyone whose PC behaves better after Restart than after Shut down.",
+                "Desktops, e quem vê o PC funcionar melhor depois de Reiniciar do que depois de Desligar."),
+            new("Fast Startup makes Shut down a partial hibernation, so drivers and the kernel are never really restarted. Off, every boot is clean, and hiberfil.sys (about 40% of your RAM) is deleted from the system drive.",
+                "A Inicialização rápida transforma o Desligar numa hibernação parcial, então drivers e kernel nunca reiniciam de verdade. Desligada, todo boot é limpo, e o hiberfil.sys (cerca de 40% da RAM) sai do disco do sistema."),
+            new("Booting from off takes a few seconds longer. Laptops lose the Hibernate option.",
+                "Ligar o PC desligado leva alguns segundos a mais. Notebooks perdem a opção Hibernar."),
+            Same(PowerKey + @"\HibernateEnabled = 0"),
+            true,
+            () => RegIs(PowerKey, "HibernateEnabled", 0),
+            id => Sys.RegSet(id, PowerKey, "HibernateEnabled", 0),
+            Impact.Small),
+
+        new("lastaccess", Storage, Stripe.None,
+            new("No last-access timestamps", "Sem registro de último acesso"),
+            new("Hard drives, and games that read thousands of small files while loading.",
+                "HDs, e jogos que leem milhares de arquivos pequenos ao carregar."),
+            new("NTFS writes the time of every file read back to disk. Off, reading a file is only a read.",
+                "O NTFS grava no disco a hora de cada leitura de arquivo. Desligado, ler um arquivo é só uma leitura."),
+            new("Recent Windows already turns it off on most drives, so this often has nothing to do. Backup tools that rely on access times lose them.",
+                "O Windows recente já desliga isso na maioria dos discos, então muitas vezes não há o que fazer. Ferramentas de backup que usam a hora de acesso perdem essa informação."),
+            Same(FileSystem + @"\NtfsDisableLastAccessUpdate = 0x80000001"),
+            true,
+            () => Sys.RegGet(FileSystem, "NtfsDisableLastAccessUpdate") is int v && (v & 1) == 1,
+            id => Sys.RegSet(id, FileSystem, "NtfsDisableLastAccessUpdate", unchecked((int)0x80000001)),
+            Impact.Small),
+
+        new("sysmain", Storage, Stripe.None,
+            new("SysMain (Superfetch) off", "SysMain (Superfetch) desligado"),
+            new("PCs with an SSD where the disk shows high activity right after boot or while a game loads.",
+                "PCs com SSD em que o disco mostra muita atividade logo depois do boot ou enquanto o jogo carrega."),
+            new("SysMain preloads apps you use often into memory. On an SSD the benefit is small and the background reads can compete with the game.",
+                "O SysMain pré-carrega na memória os apps que você usa muito. Num SSD o ganho é pequeno e as leituras em segundo plano podem disputar com o jogo."),
+            new("On a hard drive, apps and games open more slowly without it. Tests disagree on whether it helps or hurts games.",
+                "Num HD, apps e jogos abrem mais devagar sem ele. Os testes divergem sobre se ajuda ou atrapalha jogos."),
+            Same(@"HKLM\SYSTEM\CurrentControlSet\Services\SysMain\Start = 4"),
+            false,
+            () => Sys.ServicesAre(["SysMain"], 4),
+            id => Sys.ServiceSet(id, ["SysMain"], 4),
+            Impact.Debated),
+
+        new("memcompress", Storage, Stripe.None,
+            new("Memory compression off", "Compressão de memória desligada"),
+            new("PCs with 32 GB of RAM or more where memory never runs short.",
+                "PCs com 32 GB de RAM ou mais, em que a memória nunca acaba."),
+            new("Windows compresses idle pages instead of writing them to the page file, which costs some CPU. With plenty of RAM there is little to compress, so turning it off saves that work.",
+                "O Windows comprime páginas ociosas em vez de gravá-las no arquivo de paginação, o que custa CPU. Com bastante RAM há pouco a comprimir, então desligar poupa esse trabalho."),
+            new("With 16 GB or less this makes things worse: more page file reads and stutter. The gain with plenty of RAM is small.",
+                "Com 16 GB ou menos isso piora: mais leitura do arquivo de paginação e engasgos. O ganho com muita RAM é pequeno."),
+            Same("MMAgent MemoryCompression = off (root\\Microsoft\\Windows\\PS_MMAgent)"),
+            true,
+            () => Sys.MmaGet("MemoryCompression") is { } on ? !on : null,
+            id => Sys.MmaSet(id, "MemoryCompression", false),
+            Impact.Debated),
+
+        new("mouse-accel", Input, Stripe.None,
+            new("Mouse acceleration off", "Aceleração do mouse desligada"),
+            new("Games that use the Windows cursor instead of raw input: menus, strategy games, and older shooters.",
+                "Jogos que usam o cursor do Windows em vez de raw input: menus, jogos de estratégia e jogos de tiro antigos."),
+            new("Turns off “Enhance pointer precision”, so the cursor moves the same distance for the same hand movement, at any speed.",
+                "Desliga o “Aumentar precisão do ponteiro”, então o cursor anda a mesma distância para o mesmo movimento da mão, em qualquer velocidade."),
+            new("Games with raw input already ignore it. The desktop cursor feels slower on fast flicks until you adjust the sensitivity. Takes effect at the next sign-in.",
+                "Jogos com raw input já ignoram isso. O cursor da área de trabalho parece mais lento em movimentos rápidos até você ajustar a sensibilidade. Vale no próximo login."),
+            Same(Mouse + "\\MouseSpeed = 0\n" + Mouse + "\\MouseThreshold1 = 0\n" + Mouse + "\\MouseThreshold2 = 0"),
+            true,
+            () => RegIs(Mouse, "MouseSpeed", "0"),
+            id =>
+            {
+                Sys.RegSet(id, Mouse, "MouseSpeed", "0");
+                Sys.RegSet(id, Mouse, "MouseThreshold1", "0");
+                Sys.RegSet(id, Mouse, "MouseThreshold2", "0");
+            },
+            Impact.Situational),
+
+        new("keyboard", Input, Stripe.None,
+            new("Fastest key repeat", "Repetição de tecla mais rápida"),
+            new("Games and apps that rely on holding a key down.",
+                "Jogos e apps em que você segura uma tecla."),
+            new("Sets the shortest delay before a held key starts repeating, and the fastest repeat rate.",
+                "Usa o menor atraso antes de uma tecla segurada começar a repetir, e a repetição mais rápida."),
+            new("Does not change how fast a single key press reaches the game. Typing may produce double letters at first. Takes effect at the next sign-in.",
+                "Não muda a velocidade com que um toque chega ao jogo. No começo, digitar pode sair com letra dobrada. Vale no próximo login."),
+            Same(Keyboard + "\\KeyboardDelay = 0\n" + Keyboard + "\\KeyboardSpeed = 31"),
+            true,
+            () => RegIs(Keyboard, "KeyboardDelay", "0") && RegIs(Keyboard, "KeyboardSpeed", "31"),
+            id =>
+            {
+                Sys.RegSet(id, Keyboard, "KeyboardDelay", "0");
+                Sys.RegSet(id, Keyboard, "KeyboardSpeed", "31");
+            },
+            Impact.Small),
+
+        new("gamemode", Gpu, Stripe.None,
+            new("Game Mode on", "Modo de Jogo ligado"),
+            new("Everyone, unless a game misbehaves with it.",
+                "Todos, a não ser que algum jogo funcione mal com ele."),
+            new("While a game is in focus, Windows Update does not install drivers or restart, and the game gets priority for CPU and GPU time. On by default; this turns it back on if it was switched off.",
+                "Com um jogo em foco, o Windows Update não instala drivers nem reinicia, e o jogo ganha prioridade de CPU e GPU. Vem ligado por padrão; isto religa se tiver sido desligado."),
+            new("A few older games and some streaming setups reported stutter with it on; if that happens, revert.",
+                "Alguns jogos antigos e algumas configurações de stream relataram engasgos com ele ligado; se acontecer, reverta."),
+            Same(GameBar + @"\AutoGameModeEnabled = 1"),
+            false,
+            () => Sys.RegGet(GameBar, "AutoGameModeEnabled") is not 0,
+            id => Sys.RegSet(id, GameBar, "AutoGameModeEnabled", 1),
+            Impact.Small),
+
+        new("bg-apps", Gpu, Stripe.None,
+            new("Store apps do not run in the background", "Apps da Store não rodam em segundo plano"),
+            new("PCs with little RAM, or many Store apps installed.",
+                "PCs com pouca RAM, ou muitos apps da Store instalados."),
+            new("Windows policy that stops Microsoft Store apps from running when you are not using them.",
+                "Política do Windows que impede os apps da Microsoft Store de rodar quando você não está usando."),
+            new("Those apps stop updating live tiles, syncing and sending notifications until you open them. Desktop programs are not affected.",
+                "Esses apps param de atualizar, sincronizar e mandar notificações até você abri-los. Programas comuns da área de trabalho não são afetados."),
+            Same(AppPrivacy + @"\LetAppsRunInBackground = 2"),
+            false,
+            () => RegIs(AppPrivacy, "LetAppsRunInBackground", 2),
+            id => Sys.RegSet(id, AppPrivacy, "LetAppsRunInBackground", 2),
+            Impact.Small),
+
+        new("svc-xbox", Services, Stripe.None,
+            new("Xbox services off", "Serviços do Xbox desligados"),
+            new("PCs that never use the Xbox app, Game Pass or Xbox cloud saves.",
+                "PCs que nunca usam o app Xbox, o Game Pass ou os saves na nuvem do Xbox."),
+            new("Disables Xbox Live sign-in, cloud save and networking services, which otherwise start on demand and stay running.",
+                "Desativa os serviços de login do Xbox Live, save na nuvem e rede do Xbox, que senão sobem sob demanda e ficam rodando."),
+            new("Game Pass games, the Xbox app and some Microsoft Store games stop signing in or saving to the cloud. Xbox controllers keep working.",
+                "Jogos do Game Pass, o app Xbox e alguns jogos da Microsoft Store deixam de fazer login ou salvar na nuvem. Controles de Xbox continuam funcionando."),
+            Same(string.Join("\n", XboxServices.Select(n => $@"HKLM\SYSTEM\CurrentControlSet\Services\{n}\Start = 4"))),
+            false,
+            () => Sys.ServicesAre(XboxServices, 4),
+            id => Sys.ServiceSet(id, XboxServices, 4),
+            Impact.Small),
+
+        new("svc-print", Services, Stripe.None,
+            new("Printing and fax services off", "Serviços de impressão e fax desligados"),
+            new("PCs without a printer.",
+                "PCs sem impressora."),
+            new("Stops the print spooler and fax services, which run all the time and have had serious security holes (PrintNightmare).",
+                "Para os serviços de spooler de impressão e de fax, que rodam o tempo todo e já tiveram falhas graves de segurança (PrintNightmare)."),
+            new("You cannot print, or print to PDF, until you revert. The memory and CPU saved are small.",
+                "Você não consegue imprimir, nem imprimir em PDF, até reverter. A memória e a CPU poupadas são pequenas."),
+            Same(string.Join("\n", PrintServices.Select(n => $@"HKLM\SYSTEM\CurrentControlSet\Services\{n}\Start = 4"))),
+            false,
+            () => Sys.ServicesAre(PrintServices, 4),
+            id => Sys.ServiceSet(id, PrintServices, 4),
+            Impact.Small),
+
+        new("svc-wer", Services, Stripe.None,
+            new("Error reporting off", "Relatório de erros desligado"),
+            new("Games that crash and then leave the PC busy for a while.",
+                "Jogos que travam e depois deixam o PC ocupado por um tempo."),
+            new("Disables Windows Error Reporting, which collects crash dumps and uploads them to Microsoft after an app or game crashes.",
+                "Desativa o Relatório de Erros do Windows, que coleta dumps de falha e os envia à Microsoft depois que um app ou jogo trava."),
+            new("Crash reports no longer reach Microsoft or game developers, and Reliability Monitor shows less. No effect while nothing crashes.",
+                "Os relatórios de falha não chegam mais à Microsoft nem aos desenvolvedores dos jogos, e o Monitor de Confiabilidade mostra menos. Sem efeito enquanto nada trava."),
+            Same(@"HKLM\SYSTEM\CurrentControlSet\Services\WerSvc\Start = 4"),
+            false,
+            () => Sys.ServicesAre(["WerSvc"], 4),
+            id => Sys.ServiceSet(id, ["WerSvc"], 4),
+            Impact.Small),
+    ];
+
+    // honest strength of the earlier entries; anything not listed is Measured
+    static readonly Dictionary<string, Impact> Impacts = new()
+    {
+        ["nv-shader"] = Impact.Situational, ["plan"] = Impact.Small, ["recording"] = Impact.Situational, ["flip"] = Impact.Situational,
+        ["hags"] = Impact.Debated, ["wifi"] = Impact.Situational, ["eee"] = Impact.Situational, ["update"] = Impact.Situational,
+        ["spectre"] = Impact.Debated, ["clock"] = Impact.Debated, ["moderation"] = Impact.Debated, ["msi"] = Impact.Situational,
+    };
+
+    // the old in-game Fortnite entries stay hidden unless an earlier Apply needs its Revert
+    public static readonly Tweak[] All =
+        [.. new[] { Active, Extra, Old.Where(t => !IsGame(t)), Retired, Old.Where(t => IsGame(t) && Backup.Has(t.Id)) }
+            .SelectMany(x => x).Select(t => Impacts.TryGetValue(t.Id, out var i) ? t with { Impact = i } : t)];
 }

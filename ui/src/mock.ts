@@ -14,7 +14,7 @@ const labels: Record<string, string> = {
   stepVerify: 'Read the live state back', stepReboot: 'Takes effect after a reboot',
   pick: 'Pick a tweak to see what it does and exactly what it changes.', canImprove1: '1 tweak can improve this PC',
   canImprove: '{0} tweaks can improve this PC', nothingLeft: 'Nothing left to improve here', applySafe: 'Apply {0} safe tweaks',
-  riskyLeft: '{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.',
+  riskyLeft: '{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.',
   cpuLoad: 'Processor load', ramUse: 'Memory in use', done: 'Done',
   gameLooking: 'Looking for the game…', gameMissing: 'Not installed on this PC.', gameAt: 'Installed in ',
 };
@@ -26,7 +26,7 @@ const tweaks = [
   ['x3d', 'Processor', 'none', 'Ryzen X3D: games on the V-Cache cores', false],
   ['wifi-scan', 'Network', 'none', 'Wi-Fi without background scans', false],
 ].map(([id, group, stripe, title, reboot]) => ({
-  id, game: false, group, stripe, title, reboot,
+  id, game: false, group, stripe, title, reboot, impact: ['measured', 'situational', 'small', 'debated'][String(title).length % 4],
   when: 'NVIDIA GPU, playing with Discord, a browser, OBS or anything else that uses CUDA open.',
   what: 'The driver setting “CUDA – Force P2 State” is on by default: as soon as any app touches CUDA, the GPU memory drops to the P2 clock.',
   tradeoffs: 'Changes a driver setting that NVIDIA hides from its control panel. The fps gain was not measured.',

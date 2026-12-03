@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "Вступит в силу после перезагрузки",
 "Pick a tweak to see what it does and exactly what it changes.": "Выберите настройку, чтобы увидеть, что она делает и что именно меняет.",
 "Apply {0} safe tweaks": "Применить безопасные настройки: {0}",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Ещё {0} затрагивают драйверы, ядро или безопасность. Откройте их по одной и прочитайте минусы.",
 "Processor load": "Загрузка процессора",
 "Memory in use": "Используемая память",
 "Done": "Готово",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "Удерживать {0} мс",
 "msp-tweaker holds {0} ms": "msp-tweaker удерживает {0} мс",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "Другое приложение запрашивает более точный таймер, поэтому Windows работает на {0} мс.",
-"Dashed line: 1 ms target": "Пунктир: цель 1 мс"
+"Dashed line: 1 ms target": "Пунктир: цель 1 мс",
+"Measured gain": "Измеренный выигрыш",
+"The effect was measured; the source is in What it does.": "Эффект измерен; источник указан в разделе «Что делает».",
+"Depends on your setup": "Зависит от вашей системы",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "Помогает только в случае из раздела «Когда помогает»; иначе ничего не меняет.",
+"Small gain": "Небольшой выигрыш",
+"Real but small; you may not feel it in game.": "Реальный, но небольшой; в игре можно не заметить.",
+"Debated": "Спорно",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "Тесты расходятся, и некоторые зафиксировали ухудшение. Проверьте в своей игре и откатите, если станет хуже.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "Ещё {0} помогают лишь в отдельных случаях, спорны или затрагивают драйверы и безопасность. Откройте их по одной и прочитайте минусы."
 }

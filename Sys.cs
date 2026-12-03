@@ -633,6 +633,59 @@ static class Sys
             throw new System.ComponentModel.Win32Exception((int)r);
     }
 
+    // ---------- services ----------
+
+    const string ServicesKey = @"HKLM\SYSTEM\CurrentControlSet\Services\";
+    static readonly string Sc = Path.Combine(Environment.SystemDirectory, "sc.exe");
+
+    /// Start type of each installed service (2 auto, 3 manual, 4 disabled); null when none is installed.
+    public static bool? ServicesAre(string[] names, int start)
+    {
+        var present = names.Where(n => RegGet(ServicesKey + n, "Start") is not null).ToList();
+        return present.Count == 0 ? null : present.All(n => RegGet(ServicesKey + n, "Start") is int v && v == start);
+    }
+
+    // the Start value is what Windows reads at boot; stopping only makes it take effect now. Revert restores Start.
+    public static void ServiceSet(string id, string[] names, int start)
+    {
+        foreach (var n in names)
+        {
+            if (RegGet(ServicesKey + n, "Start") is null) continue; // not installed on this edition
+            RegSet(id, ServicesKey + n, "Start", start);
+            if (start == 4) try { Run(Sc, $"stop \"{n}\""); } catch (InvalidOperationException) { } // already stopped
+        }
+    }
+
+    // ---------- memory manager agent (the MMAgent cmdlets' WMI class) ----------
+
+    const string MmaScope = @"root\Microsoft\Windows\PS_MMAgent";
+
+    public static bool? MmaGet(string feature)
+    {
+        try
+        {
+            using var c = new ManagementClass(MmaScope, "PS_MMAgent", null);
+            var r = c.InvokeMethod("Get", null, null);
+            return (r["CmdletOutput"] as ManagementBaseObject)?[feature] is bool b ? b : null;
+        }
+        catch (Exception e) when (e is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { return null; }
+    }
+
+    public static void MmaSet(string id, string feature, bool on)
+    {
+        var now = MmaGet(feature) ?? throw new InvalidOperationException("MMAgent is not available on this system");
+        Backup.Remember(id, "mma|" + feature, now ? "1" : "0");
+        MmaWrite(feature, on);
+    }
+
+    static void MmaWrite(string feature, bool on)
+    {
+        using var c = new ManagementClass(MmaScope, "PS_MMAgent", null);
+        var args = c.GetMethodParameters(on ? "Enable" : "Disable");
+        args[feature] = true;
+        c.InvokeMethod(on ? "Enable" : "Disable", args, null);
+    }
+
     // ---------- undo ----------
 
     public static void Undo(string key, string? old)
@@ -653,6 +706,7 @@ static class Sys
                 break;
             case "drs": DrsWrite(Convert.ToUInt32(p[1], 16), old is null ? null : uint.Parse(old)); break;
             case "task": TaskRemove(p[1]); break;
+            case "mma": MmaWrite(p[1], old == "1"); break;
             case "pwr":
                 var q = key.Split('|');
                 var v = old!.Split(',');

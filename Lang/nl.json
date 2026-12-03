@@ -252,7 +252,6 @@
 "Takes effect after a reboot": "Werkt na een herstart",
 "Pick a tweak to see what it does and exactly what it changes.": "Kies een aanpassing om te zien wat die doet en wat er precies verandert.",
 "Apply {0} safe tweaks": "{0} veilige aanpassingen toepassen",
-"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Nog {0} raken drivers, de kernel of beveiliging. Open ze een voor een en lees de nadelen.",
 "Processor load": "Processorbelasting",
 "Memory in use": "Geheugen in gebruik",
 "Done": "Klaar",
@@ -267,5 +266,14 @@
 "Keep {0} ms": "{0} ms vasthouden",
 "msp-tweaker holds {0} ms": "msp-tweaker houdt {0} ms vast",
 "Another app asks for a finer timer, so Windows runs at {0} ms.": "Een andere app vraagt een fijnere timer, dus Windows draait op {0} ms.",
-"Dashed line: 1 ms target": "Stippellijn: doel 1 ms"
+"Dashed line: 1 ms target": "Stippellijn: doel 1 ms",
+"Measured gain": "Gemeten winst",
+"The effect was measured; the source is in What it does.": "Het effect is gemeten; de bron staat bij Wat het doet.",
+"Depends on your setup": "Hangt af van je systeem",
+"Helps only in the case under When it helps; otherwise it changes nothing.": "Helpt alleen in het geval bij Wanneer het helpt; anders verandert er niets.",
+"Small gain": "Kleine winst",
+"Real but small; you may not feel it in game.": "Echt maar klein; misschien merk je het niet in het spel.",
+"Debated": "Omstreden",
+"Tests disagree, and some measured it worse. Measure in your own game and revert if it gets worse.": "Tests spreken elkaar tegen, en sommige maten een verslechtering. Meet in je eigen spel en zet terug als het slechter wordt.",
+"{0} more only help in some cases, are debated, or touch drivers and security. Open them one by one and read the trade-offs.": "Nog {0} helpen alleen in sommige gevallen, zijn omstreden of raken drivers en beveiliging. Open ze een voor een en lees de nadelen."
 }
