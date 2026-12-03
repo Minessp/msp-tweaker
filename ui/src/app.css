@@ -105,7 +105,7 @@ code, .mono { font-family: var(--mono); font-size: 12px; direction: ltr; unicode
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 38px; padding: 0 18px; border-radius: var(--r-m);
-  background: var(--accent); color: #fff; font-weight: 600;
+  background: var(--accent); color: #0c0e14; font-weight: 600; /* dark text: the dark-theme accents are bright */
   transition: filter 0.15s, transform 0.1s, box-shadow 0.25s;
 }
 .btn:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 6px 22px -8px var(--accent); }
@@ -113,5 +113,5 @@ code, .mono { font-family: var(--mono); font-size: 12px; direction: ltr; unicode
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
 .btn.ghost:hover:not(:disabled) { background: var(--hover); box-shadow: none; filter: none; }
-.btn.danger { background: var(--bad); }
+.btn.danger { background: var(--bad); color: #fff; }
 :root[data-theme='light'] .btn:not(.ghost) { color: #fff; }

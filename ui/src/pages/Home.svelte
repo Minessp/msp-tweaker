@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { call, on, type Spec } from '../api';
+  import { call, type Spec } from '../api';
+  import { live } from '../live.svelte';
   import { app, t } from '../state.svelte';
   import { tw, tone, run, type Tweak } from '../tweaks.svelte';
   import PageHead from '../lib/PageHead.svelte';
@@ -8,16 +9,8 @@
 
   const spec = call<Spec>('sys.spec');
 
-  type Live = { cpu: number; ramUsed: number; ramTotal: number };
-  let live = $state<Live>({ cpu: 0, ramUsed: 0, ramTotal: 0 });
-  let cpuHist = $state<number[]>([]), ramHist = $state<number[]>([]);
   const ramPct = $derived(live.ramTotal ? (100 * live.ramUsed) / live.ramTotal : 0);
-  $effect(() => on<Live>('sys.live', (d) => {
-    live = d;
-    cpuHist = [...cpuHist.slice(-59), d.cpu];
-    ramHist = [...ramHist.slice(-59), d.ramTotal ? (100 * d.ramUsed) / d.ramTotal : 0];
-  }));
-  const gb = (mb: number) => (mb / 1024).toFixed(1);
+  const g = (mb: number) => (mb / 1024).toFixed(1);
 
   // safe = no driver, kernel or security change; those stay one-by-one with their own confirmation
   const todo = $derived(tw.list.filter((x) => tone(x.id) === 'todo'));
@@ -44,8 +37,8 @@
 
 <div class="hero">
   <div class="gauges">
-    <Gauge value={live.cpu} label={t('cpuLoad')} detail="" color="var(--system)" history={cpuHist} />
-    <Gauge value={ramPct} label={t('ramUse')} detail="{gb(live.ramUsed)} / {gb(live.ramTotal)} GB" color="var(--memory)" history={ramHist} />
+    <Gauge value={live.cpu} label={t('cpuLoad')} detail="" color="var(--system)" history={live.cpuHist} />
+    <Gauge value={ramPct} label={t('ramUse')} detail="{g(live.ramUsed)} / {g(live.ramTotal)} GB" color="var(--memory)" history={live.ramHist} />
   </div>
 
   <div class="improve">

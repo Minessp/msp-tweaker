@@ -258,5 +258,8 @@
 "Done": "Klaar",
 "Timer": "Timer",
 "Debloat": "Debloat",
-"Internet": "Internet"
+"Internet": "Internet",
+"DNS": "DNS",
+"Runs in the background": "Draait op de achtergrond",
+"Windows still reports the old value.": "Windows toont nog de oude waarde."
 }

@@ -6,6 +6,10 @@
   import Home from './pages/Home.svelte';
   import Placeholder from './pages/Placeholder.svelte';
   import Tweaks from './pages/Tweaks.svelte';
+  import Network from './pages/Network.svelte';
+  import Memory from './pages/Memory.svelte';
+  import Timer from './pages/Timer.svelte';
+  import Debloat from './pages/Debloat.svelte';
   import Dialog from './lib/Dialog.svelte';
   import { loadTweaks } from './tweaks.svelte';
 
@@ -25,6 +29,14 @@
             <Home />
           {:else if app.section === 'system' || app.section === 'games'}
             <Tweaks game={app.section === 'games'} />
+          {:else if app.section === 'network'}
+            <Network />
+          {:else if app.section === 'memory'}
+            <Memory />
+          {:else if app.section === 'timer'}
+            <Timer />
+          {:else if app.section === 'debloat'}
+            <Debloat />
           {:else}
             <Placeholder title={t(app.section)} />
           {/if}

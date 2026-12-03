@@ -258,5 +258,8 @@
 "Done": "Terminé",
 "Timer": "Timer",
 "Debloat": "Debloat",
-"Internet": "Internet"
+"Internet": "Internet",
+"DNS": "DNS",
+"Runs in the background": "Tourne en arrière-plan",
+"Windows still reports the old value.": "Windows indique toujours l'ancienne valeur."
 }

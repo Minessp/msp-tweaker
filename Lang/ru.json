@@ -258,5 +258,8 @@
 "Done": "Готово",
 "Timer": "Timer",
 "Debloat": "Debloat",
-"Internet": "Интернет"
+"Internet": "Интернет",
+"DNS": "DNS",
+"Runs in the background": "Работает в фоне",
+"Windows still reports the old value.": "Windows всё ещё показывает старое значение."
 }

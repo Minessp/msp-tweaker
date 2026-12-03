@@ -258,5 +258,8 @@
 "Done": "Ολοκληρώθηκε",
 "Timer": "Timer",
 "Debloat": "Debloat",
-"Internet": "Διαδίκτυο"
+"Internet": "Διαδίκτυο",
+"DNS": "DNS",
+"Runs in the background": "Τρέχει στο παρασκήνιο",
+"Windows still reports the old value.": "Τα Windows δείχνουν ακόμα την παλιά τιμή."
 }

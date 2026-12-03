@@ -258,5 +258,8 @@
 "Done": "Tamamlandı",
 "Timer": "Timer",
 "Debloat": "Debloat",
-"Internet": "İnternet"
+"Internet": "İnternet",
+"DNS": "DNS",
+"Runs in the background": "Arka planda çalışır",
+"Windows still reports the old value.": "Windows hâlâ eski değeri gösteriyor."
 }

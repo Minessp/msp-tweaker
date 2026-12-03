@@ -96,7 +96,7 @@ static class TweakApi
             var cpu = lastTotal == 0 || total == lastTotal ? 0 : 100.0 * (1 - (double)(idle - lastIdle) / (total - lastTotal));
             (lastIdle, lastTotal) = (idle, total);
             var m = Mem.Read();
-            b.Emit("sys.live", new { cpu = Math.Round(Math.Clamp(cpu, 0, 100), 1), ramUsed = m.InUseMb, ramTotal = m.TotalMb });
+            b.Emit("sys.live", new { cpu = Math.Round(Math.Clamp(cpu, 0, 100), 1), ramUsed = m.InUseMb, ramTotal = m.TotalMb, standby = m.StandbyMb, modified = m.ModifiedMb, free = m.FreeMb });
         });
         timer.Change(0, 1000);
         live = timer;
