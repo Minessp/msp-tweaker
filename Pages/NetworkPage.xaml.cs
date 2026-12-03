@@ -42,9 +42,60 @@ public partial class NetworkPage : UserControl
             .OfType<System.Globalization.RegionInfo>().Where(r => r.TwoLetterISORegionName.Length == 2)
             .DistinctBy(r => r.TwoLetterISORegionName).Select(r => (r.TwoLetterISORegionName, r.DisplayName)).OrderBy(r => r.DisplayName);
 
+    public sealed record PingRow(string Name, string Result, bool Best)
+    {
+        public FontWeight Weight => Best ? FontWeights.SemiBold : FontWeights.Normal;
+    }
+
+    const int NearestRegions = 8;
+    GamePing.Game game = GamePing.Games[0];
+
+    string ProviderNote() => game.Provider switch
+    {
+        "aws" => L.T("Hosted on Amazon GameLift: pings the GameLift beacon of each AWS region (UDP 7770).",
+                     "Hospedado no Amazon GameLift: pinga o beacon do GameLift de cada região AWS (UDP 7770)."),
+        "valve" => L.T("Valve's relay network: pings one relay of each point of presence Steam lists for this game (ICMP).",
+                       "Rede de relays da Valve: pinga um relay de cada ponto de presença que a Steam lista para o jogo (ICMP)."),
+        _ => L.T("Epic's own ping host for each Fortnite region (ICMP).", "Host de ping da própria Epic para cada região do Fortnite (ICMP)."),
+    } + " " + L.T($"Shows the {NearestRegions} regions nearest to the chosen country; 10 samples each.",
+                  $"Mostra as {NearestRegions} regiões mais próximas do país escolhido; 10 amostras cada.");
+
+    void Game_Click(object sender, RoutedEventArgs e)
+    {
+        GameList.ItemsSource ??= GamePing.Games;
+        GamePopup.IsOpen = true;
+    }
+
+    void GamePick_Click(object sender, RoutedEventArgs e)
+    {
+        GamePopup.IsOpen = false;
+        game = (GamePing.Game)((Button)sender).Tag;
+        PingList.ItemsSource = null;
+        Refresh();
+    }
+
+    async void PingRun_Click(object sender, RoutedEventArgs e)
+    {
+        PingRun.IsEnabled = false;
+        PingError.Visibility = Visibility.Collapsed;
+        try
+        {
+            var regions = GamePing.Nearest(await GamePing.Regions(game), country, NearestRegions);
+            PingList.ItemsSource = regions.Select(r => new PingRow(r.Name, L.T("Measuring…", "Medindo…"), false)).ToList();
+            var stats = await Task.WhenAll(regions.Select(r => GamePing.Measure(r)));
+            var best = stats.Where(x => x.Lost < x.Sent).OrderBy(x => x.AvgMs).FirstOrDefault();
+            PingList.ItemsSource = stats.OrderBy(x => x.Lost == x.Sent ? double.MaxValue : x.AvgMs)
+                .Select(x => new PingRow(x.Target, Describe(x), x == best)).ToList();
+        }
+        catch (Exception ex) { PingError.Text = MainWindow.Msg(ex); PingError.Visibility = Visibility.Visible; }
+        finally { PingRun.IsEnabled = true; }
+    }
+
     public void Refresh()
     {
         CountryButton.Content = Countries().FirstOrDefault(c => c.Code == country).Name ?? country;
+        GameButton.Content = game.Name;
+        PingBody.Text = ProviderNote();
         var current = Sys.CurrentDns();
         DnsCurrent.Text = L.T("In use now: ", "Em uso agora: ") + (current.Length == 0 ? "—" : string.Join(", ", current));
         DnsRevert.Visibility = Backup.Has(DnsId) ? Visibility.Visible : Visibility.Collapsed;
@@ -70,6 +121,7 @@ public partial class NetworkPage : UserControl
         CountryPopup.IsOpen = false;
         country = (string)((Button)sender).Tag;
         MainWindow.SavePref("country", country);
+        PingList.ItemsSource = null; // other country, other nearest regions
         Refresh();
     }
 
@@ -122,8 +174,8 @@ public partial class NetworkPage : UserControl
                 : wanBad
                     ? L.T("Your home network is clean; loss or jitter starts past the router (ISP or route). Check whether another device is uploading.",
                           "Sua rede de casa está limpa; a perda ou variação começa depois do roteador (provedor ou rota). Veja se outro aparelho está enviando arquivos.")
-                    : L.T("No loss and steady latency. For the server ping, turn on Net Debug Stats in Fortnite's game UI settings.",
-                          "Sem perda e latência estável. Para o ping do servidor, ligue o Net Debug Stats nas configurações de interface do Fortnite.");
+                    : L.T("No loss and steady latency. For the game server itself, use Game server ping above.",
+                          "Sem perda e latência estável. Para o servidor do jogo, use Ping dos servidores do jogo acima.");
             DiagVerdict.SetResourceReference(TextBlock.ForegroundProperty, lanBad || wanBad ? "Warn" : "Muted");
             DiagVerdict.Visibility = Visibility.Visible;
         }

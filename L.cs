@@ -53,6 +53,7 @@ public sealed class L : INotifyPropertyChanged
         ["games"] = ("Games", "Jogos"),
         ["network"] = ("Network", "Rede"),
         ["country"] = ("Country", "País"),
+        ["gamePing"] = ("Game server ping", "Ping dos servidores do jogo"),
         ["dnsBody"] = ("Times each public resolver from this PC: 4 rounds of 5 popular names, median in ms. A faster resolver speeds up name lookups (launchers, logins, matchmaking calls); it does not change your in-game ping.",
                        "Mede cada resolvedor público a partir deste PC: 4 rodadas de 5 nomes populares, mediana em ms. Um resolvedor mais rápido acelera a resolução de nomes (launchers, login, chamadas de matchmaking); não muda o ping dentro do jogo."),
         ["dnsRevert"] = ("Back to original", "Voltar ao original"),

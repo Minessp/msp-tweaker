@@ -44,6 +44,15 @@ static class SelfTest
         Check(Sys.IniEdit(Sys.IniEdit(ini, "B", "new", "1"), "B", "new", null).SequenceEqual(ini), "IniEdit delete undoes an insert");
         Check(Sys.IniEdit(ini, "A", "missing", null).SequenceEqual(ini), "IniEdit delete of a missing key changes nothing");
 
+        var q = Dns.Build(0x1234, "a.bc");
+        Check(q.SequenceEqual(new byte[] { 0x12, 0x34, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, (byte)'a', 2, (byte)'b', (byte)'c', 0, 0, 1, 0, 1 }), "Dns.Build makes an A query with recursion");
+        Check(Dns.IsAnswer([0x12, 0x34, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0], 0x1234) && Dns.IsAnswer([0x12, 0x34, 0x81, 0x83, 0, 1, 0, 0, 0, 0, 0, 0], 0x1234)
+              && !Dns.IsAnswer([0x12, 0x35, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0], 0x1234) && !Dns.IsAnswer([0x12, 0x34, 0x81, 0x82, 0, 1, 0, 0, 0, 0, 0, 0], 0x1234),
+              "Dns.IsAnswer accepts NOERROR/NXDOMAIN for our id only");
+        Check(Math.Abs(GamePing.Km(-23.5, -46.6, 50.1, 8.7) - 9823) < 20, "GamePing.Km great-circle distance");
+        Check(GamePing.Games.Length > 0 && GamePing.Games.All(g => g.Provider is "aws" or "epic" or "valve" && (g.Provider != "valve" || g.Appid > 0) && g.Source.StartsWith("https://")),
+              "games.json: every game has a known provider, an appid for Valve and a source");
+
         return failures;
     }
 }

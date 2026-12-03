@@ -25,6 +25,51 @@
         </Popup>
       </DockPanel>
 
+      <!-- game ping: the regions a game is hosted in, nearest to the chosen country -->
+      <TextBlock Text="{Binding [gamePing], Source={x:Static m:L.I}}" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>
+      <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20" Margin="0,0,0,32">
+        <StackPanel>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="24,0,0,0">
+              <Button x:Name="GameButton" Style="{StaticResource Secondary}" Margin="0,0,8,0" Click="Game_Click"/>
+              <Popup x:Name="GamePopup" PlacementTarget="{Binding ElementName=GameButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" Padding="0,4">
+                  <ItemsControl x:Name="GameList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Style="{StaticResource Caption}" Width="220" Height="32" HorizontalContentAlignment="Left" Padding="12,0"
+                                FontFamily="{StaticResource Sans}" FontSize="13" Content="{Binding Name}" Tag="{Binding}" Click="GamePick_Click"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+              </Popup>
+              <Button x:Name="PingRun" Style="{StaticResource Secondary}" Content="{Binding [diagRun], Source={x:Static m:L.I}}" Click="PingRun_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="PingBody" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Muted}"/>
+          </DockPanel>
+          <ItemsControl x:Name="PingList" Margin="0,12,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+                  <Grid Height="44">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="320"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" FontSize="14" FontWeight="{Binding Weight}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Result}" Style="{StaticResource Body}" FontSize="13" FontWeight="{Binding Weight}"
+                               VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="PingError" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Warn}" Margin="0,12,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+      </Border>
+
       <!-- DNS: measure public resolvers from here, then use one -->
       <TextBlock Text="DNS" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>
       <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20" Margin="0,0,0,32">
