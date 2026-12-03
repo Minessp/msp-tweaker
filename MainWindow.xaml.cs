@@ -80,13 +80,14 @@ public partial class MainWindow : Window
         NetworkPage.Visibility = TabNetwork.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TimerPage.Visibility = TabTimer.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         MemoryPage.Visibility = TabMemory.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        DebloatPage.Visibility = TabDebloat.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         List.ItemsSource = games ? gamesView : systemView;
         SpecPanel.Visibility = games ? Visibility.Collapsed : Visibility.Visible;
         GamePanel.Visibility = games ? Visibility.Visible : Visibility.Collapsed;
         UpdateSummary();
     }
 
-    bool ToolTab() => TabNetwork.IsChecked == true || TabTimer.IsChecked == true || TabMemory.IsChecked == true;
+    bool ToolTab() => TabNetwork.IsChecked == true || TabTimer.IsChecked == true || TabMemory.IsChecked == true || TabDebloat.IsChecked == true;
 
     void SetLanguage(string code)
     {
@@ -97,6 +98,7 @@ public partial class MainWindow : Window
         UpdateGamePath();
         if (TimerPage.IsVisible) TimerPage.Refresh(); // these texts are set from code
         MemoryPage.UpdateAuto();
+        if (DebloatPage.IsVisible) DebloatPage.Refresh();
         foreach (var c in cards) c.Refresh(); // Loc values only re-translate when their bindings refresh
         systemView.Refresh(); // group headers are Loc too, and only rebuild with the view
         gamesView.Refresh();

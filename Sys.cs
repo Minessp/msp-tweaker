@@ -73,7 +73,7 @@ static class Sys
             return;
         }
         using var k = Hive(path, out var sub).CreateSubKey(sub, true);
-        k.SetValue(name, value, value is int ? RegistryValueKind.DWord : RegistryValueKind.String);
+        k.SetValue(name, value, value switch { int => RegistryValueKind.DWord, byte[] => RegistryValueKind.Binary, _ => RegistryValueKind.String });
     }
 
     static RegistryKey Hive(string path, out string sub)
@@ -93,11 +93,12 @@ static class Sys
         null => null,
         int i => "dword:" + i,
         string s => "sz:" + s,
+        byte[] b => "bin:" + Convert.ToHexString(b),
         _ => throw new NotSupportedException("unexpected registry value type: " + v.GetType().Name),
     };
 
     internal static object? Decode(string? s) =>
-        s is null ? null : s.StartsWith("dword:") ? int.Parse(s[6..]) : s[3..];
+        s is null ? null : s.StartsWith("dword:") ? int.Parse(s[6..]) : s.StartsWith("bin:") ? Convert.FromHexString(s[4..]) : s[3..];
 
     // "A=1;B=2;" format used by DirectXUserGlobalSettings
     internal static string? KvGet(string? s, string key) =>
@@ -640,6 +641,7 @@ static class Sys
             case "bcd": BcdWrite(p[1], old); break;
             case "plan": Run(Powercfg, "/setactive " + old); break;
             case "dns": DnsWrite(p[1], old ?? ""); break;
+            case "appx": Debloat.Register(p[1]); break;
             case "ini":
                 var n = key.Split('|', 4);
                 IniWrite(n[3], n[1], n[2], old);
