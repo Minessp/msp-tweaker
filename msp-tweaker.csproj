@@ -36,8 +36,7 @@
   </ItemGroup>
 
   <Target Name="BuildUi" BeforeTargets="BeforeBuild" Inputs="@(UiSource)" Outputs="ui\dist\index.html">
-    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="ui" Condition="!Exists('ui
-ode_modules')" />
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="ui" Condition="!Exists('ui\node_modules')" />
     <Exec Command="npm run build" WorkingDirectory="ui" />
   </Target>
 

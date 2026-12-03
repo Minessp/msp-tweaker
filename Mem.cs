@@ -75,9 +75,28 @@ static class Mem
         return trimmed;
     }
 
-    static void Command(int command)
+    /// Raw SYSTEM_MEMORY_LIST_INFORMATION in pages: zero, free, modified, modified-no-write, bad, standby[8], repurposed[8], modified-pagefile.
+    public static long[] ListPages()
     {
-        if (!privileged) throw new UnauthorizedAccessException("SeProfileSingleProcessPrivilege is not available (run as administrator)");
+        EnsurePrivilege();
+        var info = new ulong[22];
+        var st = NtQuerySystemInformation(MemoryListInfo, info, info.Length * 8, out _);
+        if (st < 0) throw new InvalidOperationException($"NtQuerySystemInformation failed: 0x{st:X8}");
+        return [.. info.Select(v => (long)v)];
+    }
+
+    public static void EnsurePrivilege(string name = "SeProfileSingleProcessPrivilege")
+    {
+        if (name == "SeProfileSingleProcessPrivilege" ? !privileged : !Enable(name))
+            throw new UnauthorizedAccessException(NoPrivilege(name));
+    }
+
+    static string NoPrivilege(string name) =>
+        L.F("Windows did not grant {0}. Run msp-tweaker as administrator.", "O Windows não concedeu {0}. Abra o msp-tweaker como administrador.", name);
+
+    internal static void Command(int command)
+    {
+        if (!privileged) throw new UnauthorizedAccessException(NoPrivilege("SeProfileSingleProcessPrivilege"));
         var st = NtSetSystemInformation(MemoryListInfo, ref command, sizeof(int));
         if (st < 0) throw new InvalidOperationException($"NtSetSystemInformation failed: 0x{st:X8}");
     }

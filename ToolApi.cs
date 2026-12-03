@@ -205,6 +205,46 @@ static class ToolApi
             SavePref("memAuto", on ? "1" : "0");
             return AutoState();
         });
+        // RAMMap views; the page scan takes under a second per 16 GB and reports progress
+        b.On("mem.map", _ =>
+        {
+            var ranges = MemMap.Ranges();
+            var last = 0.0;
+            var counts = MemMap.UseCounts(ranges, p => { if (p - last >= 0.05) { last = p; b.Emit("mem.map.progress", p); } });
+            return new
+            {
+                pageKb = Environment.SystemPageSize / 1024,
+                ranges = ranges.Select(r => new { start = r.StartPfn, pages = r.Pages }),
+                counts = Enumerable.Range(0, MemMap.Uses).Select(u => Enumerable.Range(0, MemMap.Lists).Select(l => counts[u, l])),
+            };
+        });
+        b.On("mem.priorities", _ => { var (s, r) = MemMap.Priorities(); return new { standby = s, repurposed = r, pageKb = Environment.SystemPageSize / 1024 }; });
+        b.On("mem.processes", _ => MemMap.Processes());
+        b.On("mem.empty", p =>
+        {
+            var before = Mem.Read();
+            long combined = -1;
+            switch (p.Str("what"))
+            {
+                case "ws": MemMap.EmptyWorkingSets(); break;
+                case "system": MemMap.EmptySystemWorkingSet(); break;
+                case "modified": MemMap.FlushModified(); break;
+                case "standby": MemMap.PurgeStandby(); break;
+                case "standby0": MemMap.PurgeLowPriorityStandby(); break;
+                case "combine": combined = MemMap.CombinePages(); break;
+                default: throw new ArgumentException("unknown command");
+            }
+            var after = Mem.Read();
+            if (combined >= 0) return L.F("Done: {0} identical pages combined.", "Pronto: {0} páginas idênticas combinadas.", combined);
+            // report the list the command empties, so the number that moved is the one the user sees change
+            return p.Str("what") switch
+            {
+                "modified" => L.F("Done. Modified went from {0} to {1}.", "Pronto. A modificada foi de {0} para {1}.", Mb(before.ModifiedMb), Mb(after.ModifiedMb)),
+                "standby" or "standby0" => L.F("Done. Standby went from {0} to {1}.", "Pronto. O standby foi de {0} para {1}.", Mb(before.StandbyMb), Mb(after.StandbyMb)),
+                _ => L.F("Done. Memory in use went from {0} to {1}.", "Pronto. A memória em uso foi de {0} para {1}.", Mb(before.InUseMb), Mb(after.InUseMb)),
+            };
+        });
+
         b.On("mem.clear", _ =>
         {
             var before = Mem.Read().StandbyMb;
