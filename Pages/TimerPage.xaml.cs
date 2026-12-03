@@ -64,8 +64,8 @@ public partial class TimerPage : UserControl
         Measured.Visibility = Visibility.Visible;
         Measured.Text = L.T("Measuring…", "Medindo…");
         var (avg, max) = await Task.Run(() => TimerRes.Measure());
-        Measured.Text = L.T($"Sleep(1) takes {avg:0.00} ms on average, {max:0.00} ms at worst (100 calls)",
-                            $"Sleep(1) leva {avg:0.00} ms em média, {max:0.00} ms no pior caso (100 chamadas)");
+        Measured.Text = L.F("Sleep(1) takes {0:0.00} ms on average, {1:0.00} ms at worst (100 calls)",
+                            "Sleep(1) leva {0:0.00} ms em média, {1:0.00} ms no pior caso (100 chamadas)", avg, max);
         MeasureButton.IsEnabled = true;
         Refresh();
     }

@@ -53,7 +53,7 @@ public partial class MemoryPage : UserControl
         AutoStatus.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         AutoStatus.Text = autoRuns == 0
             ? L.T("On. Nothing cleared yet in this session.", "Ligado. Nada limpo ainda nesta sessão.")
-            : L.T($"On. Cleared {autoRuns}× in this session, last at {autoLast:t}.", $"Ligado. Limpou {autoRuns}× nesta sessão, a última às {autoLast:t}.");
+            : L.F("On. Cleared {0}× in this session, last at {1:t}.", "Ligado. Limpou {0}× nesta sessão, a última às {1:t}.", autoRuns, autoLast);
     }
 
     void Auto_Click(object sender, RoutedEventArgs e)
@@ -65,11 +65,11 @@ public partial class MemoryPage : UserControl
 
     async void Standby_Click(object sender, RoutedEventArgs e) =>
         await Act(StandbyButton, () => { var before = Mem.Read().StandbyMb; Mem.ClearStandby(); return before - Mem.Read().StandbyMb; },
-            mb => L.T($"Standby list cleared: {Mb(mb)} returned to free memory.", $"Lista standby limpa: {Mb(mb)} voltaram à memória livre."));
+            mb => L.F("Standby list cleared: {0} returned to free memory.", "Lista standby limpa: {0} voltaram à memória livre.", Mb(mb)));
 
     async void Trim_Click(object sender, RoutedEventArgs e) =>
         await Act(TrimButton, () => { var before = Mem.Read().InUseMb; Mem.TrimBackground(); return before - Mem.Read().InUseMb; },
-            mb => L.T($"Background apps trimmed: in-use memory down by {Mb(mb)}.", $"Apps em segundo plano reduzidos: memória em uso caiu {Mb(mb)}."));
+            mb => L.F("Background apps trimmed: in-use memory down by {0}.", "Apps em segundo plano reduzidos: memória em uso caiu {0}.", Mb(mb)));
 
     async Task Act(Button b, Func<long> work, Func<long, string> done)
     {

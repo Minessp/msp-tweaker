@@ -121,7 +121,7 @@ public partial class MainWindow : Window
         {
             0 => L.T("Nothing left to improve here", "Nada a melhorar aqui"),
             1 => L.T("1 tweak can improve this PC", "1 ajuste pode melhorar este PC"),
-            _ => L.T($"{open} tweaks can improve this PC", $"{open} ajustes podem melhorar este PC"),
+            _ => L.F("{0} tweaks can improve this PC", "{0} ajustes podem melhorar este PC", open),
         };
     }
 

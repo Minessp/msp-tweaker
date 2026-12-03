@@ -57,8 +57,8 @@ public partial class NetworkPage : UserControl
         "valve" => L.T("Valve's relay network: pings one relay of each point of presence Steam lists for this game (ICMP).",
                        "Rede de relays da Valve: pinga um relay de cada ponto de presença que a Steam lista para o jogo (ICMP)."),
         _ => L.T("Epic's own ping host for each Fortnite region (ICMP).", "Host de ping da própria Epic para cada região do Fortnite (ICMP)."),
-    } + " " + L.T($"Shows the {NearestRegions} regions nearest to the chosen country; 10 samples each.",
-                  $"Mostra as {NearestRegions} regiões mais próximas do país escolhido; 10 amostras cada.");
+    } + " " + L.F("Shows the {0} regions nearest to the chosen country; 10 samples each.",
+                  "Mostra as {0} regiões mais próximas do país escolhido; 10 amostras cada.", NearestRegions);
 
     void Game_Click(object sender, RoutedEventArgs e)
     {
@@ -108,7 +108,7 @@ public partial class NetworkPage : UserControl
     static string Describe(Dns.Result r) =>
         r.Lost == r.Sent ? L.T("No reply", "Sem resposta")
         : r.Lost == 0 ? $"{r.MedianMs:0} ms"
-        : L.T($"{r.MedianMs:0} ms, {100.0 * r.Lost / r.Sent:0}% lost", $"{r.MedianMs:0} ms, {100.0 * r.Lost / r.Sent:0}% perdidas");
+        : L.F("{0:0} ms, {1:0}% lost", "{0:0} ms, {1:0}% perdidas", r.MedianMs, 100.0 * r.Lost / r.Sent);
 
     void Country_Click(object sender, RoutedEventArgs e)
     {
@@ -185,7 +185,7 @@ public partial class NetworkPage : UserControl
 
     static string Describe(Sys.PingStats s) =>
         s.Lost == s.Sent ? L.T("No reply", "Sem resposta")
-        : L.T($"{s.AvgMs:0} ms, jitter {s.JitterMs:0.0} ms, {100.0 * s.Lost / s.Sent:0}% loss",
-              $"{s.AvgMs:0} ms, variação {s.JitterMs:0.0} ms, {100.0 * s.Lost / s.Sent:0}% de perda");
+        : L.F("{0:0} ms, jitter {1:0.0} ms, {2:0}% loss",
+              "{0:0} ms, variação {1:0.0} ms, {2:0}% de perda", s.AvgMs, s.JitterMs, 100.0 * s.Lost / s.Sent);
 
 }

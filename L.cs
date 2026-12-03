@@ -29,6 +29,9 @@ public sealed class L : INotifyPropertyChanged
         _ => table.TryGetValue(en, out var t) ? t : en, // untranslated text falls back to English
     };
 
+    // for text with values: the lookup key is the English format string, so translations keep the {0} holes
+    public static string F(string en, string pt, params object[] args) => string.Format(T(en, pt), args);
+
     static string Pick(string code) => Languages.Any(l => l.Code == code) ? code : "en";
 
     public static void Set(string code)
@@ -39,11 +42,13 @@ public sealed class L : INotifyPropertyChanged
         I.PropertyChanged?.Invoke(I, new PropertyChangedEventArgs(nameof(Flow)));
     }
 
-    static Dictionary<string, string> Load(string code)
+    internal static Dictionary<string, string> Load(string code)
     {
         using var s = typeof(L).Assembly.GetManifestResourceStream($"MspTweaker.Lang.{code}.json");
         return s is null ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(s) ?? [];
     }
+
+    internal static IEnumerable<(string En, string Pt)> LabelTexts => Labels.Values;
 
     public string this[string key] => Labels.TryGetValue(key, out var t) ? T(t.En, t.Pt) : key;
 

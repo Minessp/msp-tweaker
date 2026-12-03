@@ -53,6 +53,17 @@ static class SelfTest
         Check(GamePing.Games.Length > 0 && GamePing.Games.All(g => g.Provider is "aws" or "epic" or "valve" && (g.Provider != "valve" || g.Appid > 0) && g.Source.StartsWith("https://")),
               "games.json: every game has a known provider, an appid for Valve and a source");
 
+        foreach (var (code, _) in L.Languages)
+        {
+            if (code is "en" or "pt") continue;
+            var table = L.Load(code);
+            Check(L.LabelTexts.All(t => t.En == t.Pt || table.ContainsKey(t.En)), $"Lang/{code}.json covers every label");
+            Check(table.All(e => Holes(e.Key) == Holes(e.Value)), $"Lang/{code}.json keeps the format holes of the English text");
+        }
+
         return failures;
     }
+
+    // "{0}", "{1:t}" and the like, sorted: a translation must keep exactly the holes of its English key
+    static string Holes(string s) => string.Join(",", System.Text.RegularExpressions.Regex.Matches(s, @"\{\d[^}]*\}").Select(m => m.Value).Order());
 }
