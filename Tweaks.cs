@@ -49,7 +49,7 @@ static class Catalog
     static readonly Loc Nvidia = new("NVIDIA driver", "Driver NVIDIA"), Cpu = new("Processor", "Processador");
     public static bool IsGame(Tweak t) => t.Group == Fortnite;
 
-    const string KernelKey = @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel";
+    public const string KernelKey = @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel";
     const uint DrsP2 = 0x50166C5E, DrsShaderCache = 0x00AC8497, DrsPrerender = 0x007BA09E, DrsUll = 0x10835000, DrsUllState = 0x0005F543;
     const string I225 = "I22[56]";
 

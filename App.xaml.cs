@@ -21,6 +21,13 @@ public partial class App : Application
             return;
         }
 
+        // resident mode started by the timer logon task: no window, holds the timer until the task ends
+        if (e.Args.Contains("--timer"))
+        {
+            TimerRes.Hold();
+            return;
+        }
+
         if (e.Args.Contains("--selftest"))
         {
             var failures = SelfTest.Run();

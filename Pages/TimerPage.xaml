@@ -1,0 +1,62 @@
+<UserControl x:Class="MspTweaker.TimerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="clr-namespace:MspTweaker">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,24,32,32" MaxWidth="1100" HorizontalAlignment="Left">
+
+      <!-- what the kernel timer is doing right now -->
+      <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20,16" Margin="0,0,0,32">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0">
+              <TextBlock Text="{Binding [timerNow], Source={x:Static m:L.I}}" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Now" Style="{StaticResource SpecValue}" Typography.NumeralAlignment="Tabular"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,16,0">
+              <TextBlock Text="{Binding [timerFinest], Source={x:Static m:L.I}}" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Finest" Style="{StaticResource SpecValue}" Typography.NumeralAlignment="Tabular"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="{Binding [timerDefault], Source={x:Static m:L.I}}" Style="{StaticResource Label}"/>
+              <TextBlock x:Name="Coarsest" Style="{StaticResource SpecValue}" Typography.NumeralAlignment="Tabular"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- keep the finest timer while logged in -->
+      <TextBlock Text="{Binding [timerHold], Source={x:Static m:L.I}}" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>
+      <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20" Margin="0,0,0,32">
+        <StackPanel>
+          <DockPanel>
+            <Button x:Name="HoldButton" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="24,0,0,0" Click="Hold_Click"/>
+            <TextBlock Text="{Binding [timerHoldBody], Source={x:Static m:L.I}}" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Muted}"/>
+          </DockPanel>
+          <TextBlock x:Name="HoldNote" Style="{StaticResource Body}" FontSize="13" Margin="0,12,0,0" Visibility="Collapsed"/>
+          <TextBlock Text="{Binding [dosage], Source={x:Static m:L.I}}" Style="{StaticResource Label}" Margin="0,16,0,4"/>
+          <TextBlock x:Name="HoldDosage" FontFamily="{StaticResource Mono}" FlowDirection="LeftToRight" FontSize="12" LineHeight="20" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Muted}"/>
+        </StackPanel>
+      </Border>
+
+      <!-- read-only check of what a sleep-based frame limiter gets -->
+      <TextBlock Text="{Binding [timerTest], Source={x:Static m:L.I}}" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>
+      <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20">
+        <StackPanel>
+          <DockPanel>
+            <Button x:Name="MeasureButton" DockPanel.Dock="Right" Style="{StaticResource Secondary}" VerticalAlignment="Top" Margin="24,0,0,0"
+                    Content="{Binding [diagRun], Source={x:Static m:L.I}}" Click="Measure_Click"/>
+            <TextBlock Text="{Binding [timerTestBody], Source={x:Static m:L.I}}" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Muted}"/>
+          </DockPanel>
+          <TextBlock x:Name="Measured" Style="{StaticResource SpecValue}" Margin="0,16,0,0" Visibility="Collapsed" Typography.NumeralAlignment="Tabular"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

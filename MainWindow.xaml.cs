@@ -75,14 +75,17 @@ public partial class MainWindow : Window
     {
         if (List is null) return; // fires during InitializeComponent
         var games = TabGames.IsChecked == true;
-        var tool = TabNetwork.IsChecked == true;
+        var tool = ToolTab();
         ListPage.Visibility = Detail.Visibility = tool ? Visibility.Collapsed : Visibility.Visible;
-        NetworkPage.Visibility = tool ? Visibility.Visible : Visibility.Collapsed;
+        NetworkPage.Visibility = TabNetwork.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        TimerPage.Visibility = TabTimer.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         List.ItemsSource = games ? gamesView : systemView;
         SpecPanel.Visibility = games ? Visibility.Collapsed : Visibility.Visible;
         GamePanel.Visibility = games ? Visibility.Visible : Visibility.Collapsed;
         UpdateSummary();
     }
+
+    bool ToolTab() => TabNetwork.IsChecked == true || TabTimer.IsChecked == true;
 
     void SetLanguage(string code)
     {
@@ -91,6 +94,7 @@ public partial class MainWindow : Window
         SpecCpu.Text = cpu ?? L.T("Unknown", "Desconhecida");
         UpdateSummary();
         UpdateGamePath();
+        if (TimerPage.IsVisible) TimerPage.Refresh(); // its texts are set from code
         foreach (var c in cards) c.Refresh(); // Loc values only re-translate when their bindings refresh
         systemView.Refresh(); // group headers are Loc too, and only rebuild with the view
         gamesView.Refresh();
@@ -104,7 +108,7 @@ public partial class MainWindow : Window
 
     void UpdateSummary()
     {
-        if (TabNetwork.IsChecked == true) { Summary.Text = ""; return; } // tool pages have no tweak count
+        if (ToolTab()) { Summary.Text = ""; return; } // tool pages have no tweak count
         var games = TabGames.IsChecked == true;
         var shown = cards.Where(c => Catalog.IsGame(c.T) == games).ToList();
         if (shown.Any(c => c.Busy && c.State is null)) { Summary.Text = L.T("Reading Windows…", "Lendo o Windows…"); return; }

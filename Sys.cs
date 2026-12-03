@@ -306,12 +306,16 @@ static class Sys
         catch (InvalidOperationException) { return false; }
     }
 
-    public static void WifiGuardInstall(string id)
+    public static void WifiGuardInstall(string id) => TaskInstall(id, WifiTask, "--wifi-guard");
+    public static void TimerInstall(string id) => TaskInstall(id, TimerRes.Task, "--timer");
+
+    // logon task that starts this exe in a resident mode; Revert deletes the task, which ends the process
+    static void TaskInstall(string id, string task, string arg)
     {
-        Backup.Remember(id, "task|" + WifiTask, null);
+        Backup.Remember(id, "task|" + task, null);
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("unknown exe path");
-        Run(Schtasks, $"/create /tn \"{WifiTask}\" /sc onlogon /rl highest /f /tr \"\\\"{exe}\\\" --wifi-guard\"");
-        Run(Schtasks, $"/run /tn \"{WifiTask}\"");
+        Run(Schtasks, $"/create /tn \"{task}\" /sc onlogon /rl highest /f /tr \"\\\"{exe}\\\" {arg}\"");
+        Run(Schtasks, $"/run /tn \"{task}\"");
     }
 
     static void TaskRemove(string name)
