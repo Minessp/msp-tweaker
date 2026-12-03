@@ -6,7 +6,7 @@
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         BorderBrush="{DynamicResource Line}" BorderThickness="0"
-        FontFamily="{StaticResource Sans}"
+        FontFamily="{StaticResource Sans}" FlowDirection="{Binding Flow, Source={x:Static m:L.I}}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 
   <WindowChrome.WindowChrome>
@@ -96,8 +96,20 @@
       <!-- title bar -->
       <DockPanel Grid.ColumnSpan="2">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button x:Name="LangEn" Style="{StaticResource Lang}" Content="EN" Click="LangEn_Click" AutomationProperties.Name="English"/>
-          <Button x:Name="LangPt" Style="{StaticResource Lang}" Content="PT" Click="LangPt_Click" AutomationProperties.Name="Português"/>
+          <Button x:Name="LangButton" Style="{StaticResource Lang}" Width="44" Click="Lang_Click"
+                  AutomationProperties.Name="{Binding [language], Source={x:Static m:L.I}}"/>
+          <Popup x:Name="LangPopup" PlacementTarget="{Binding ElementName=LangButton}" Placement="Bottom" HorizontalOffset="-116" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" Padding="0,4">
+              <ItemsControl x:Name="LangList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Caption}" Width="160" Height="32" HorizontalContentAlignment="Left" Padding="12,0"
+                            FontFamily="{StaticResource Sans}" FontSize="13" Content="{Binding Name}" Tag="{Binding Code}" Click="LangPick_Click"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </Popup>
           <Rectangle Width="1" Height="16" Fill="{DynamicResource Line}" Margin="8,0"/>
           <Button x:Name="ThemeButton" Style="{StaticResource Caption}" FontSize="13" Click="Theme_Click"
                   AutomationProperties.Name="{Binding [theme], Source={x:Static m:L.I}}"/>
@@ -205,7 +217,7 @@
         <DockPanel>
           <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Body}" FontSize="12" LineHeight="16" Foreground="{DynamicResource Subtle}" Margin="24,0,24,20">
             <Run Text="{Binding [backupNote], Source={x:Static m:L.I}, Mode=OneWay}"/><LineBreak/>
-            <Run x:Name="BackupLocation" FontFamily="{StaticResource Mono}"/>
+            <Run x:Name="BackupLocation" FontFamily="{StaticResource Mono}" FlowDirection="LeftToRight"/>
           </TextBlock>
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" DataContext="{Binding SelectedItem, ElementName=List}">
             <StackPanel Margin="24">
@@ -252,7 +264,7 @@
 
               <TextBlock Text="{Binding [dosage], Source={x:Static m:L.I}}" Style="{StaticResource Label}" Margin="0,20,0,8"/>
               <Border Padding="12,8" CornerRadius="6" Background="{DynamicResource Surface2}">
-                <TextBlock Text="{Binding T.Dosage}" FontFamily="{StaticResource Mono}" FontSize="12" LineHeight="20"
+                <TextBlock Text="{Binding T.Dosage}" FontFamily="{StaticResource Mono}" FlowDirection="LeftToRight" FontSize="12" LineHeight="20"
                            Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
               </Border>
             </StackPanel>
@@ -273,7 +285,7 @@
           <TextBlock x:Name="OvTitle" Style="{StaticResource Head}" FontSize="20"/>
           <TextBlock x:Name="OvBody" Style="{StaticResource Body}" Foreground="{DynamicResource Muted}" Margin="0,8,0,0"/>
           <Border x:Name="OvDosageBox" Margin="0,16,0,0" Padding="12,8" CornerRadius="6" Background="{DynamicResource Surface2}">
-            <TextBlock x:Name="OvDosage" FontFamily="{StaticResource Mono}" FontSize="12" LineHeight="20" TextWrapping="Wrap"/>
+            <TextBlock x:Name="OvDosage" FontFamily="{StaticResource Mono}" FlowDirection="LeftToRight" FontSize="12" LineHeight="20" TextWrapping="Wrap"/>
           </Border>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
             <Button x:Name="OvCancel" Content="{Binding [cancel], Source={x:Static m:L.I}}" Style="{StaticResource Secondary}" Click="OvCancel_Click" IsCancel="True"/>

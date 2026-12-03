@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     {
         Theme.Set(Sys.RegGet(Prefs, "theme") is string theme ? theme == "dark"
             : Sys.RegGet(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme") is 0);
-        if (Sys.RegGet(Prefs, "lang") is string lang) L.Set(lang == "pt");
+        if (Sys.RegGet(Prefs, "lang") is string lang) L.Set(lang);
 
         InitializeComponent();
         systemView = View(c => !Catalog.IsGame(c.T));
@@ -38,7 +38,8 @@ public partial class MainWindow : Window
         cpu = Regex.Replace(Sys.CpuName(), @"\((R|TM)\)|\s*CPU\s*@.*$", "").Trim() is { Length: > 0 } s ? s : null;
         SpecWin.Text = $"{Sys.RegGet(nt, "DisplayVersion")}, build {Sys.RegGet(nt, "CurrentBuild")}";
         BackupLocation.Text = Backup.Location;
-        SetLanguage(L.Pt);
+        LangList.ItemsSource = L.Languages.Select(l => new { l.Code, l.Name });
+        SetLanguage(L.Code);
         ThemeButton.Content = Theme.Dark ? "\uE706" : "\uE708"; // sun leads to light, moon to dark
 
         Loaded += async (_, _) =>
@@ -80,11 +81,10 @@ public partial class MainWindow : Window
         UpdateSummary();
     }
 
-    void SetLanguage(bool pt)
+    void SetLanguage(string code)
     {
-        L.Set(pt);
-        LangEn.SetResourceReference(ForegroundProperty, pt ? "Subtle" : "Text");
-        LangPt.SetResourceReference(ForegroundProperty, pt ? "Text" : "Subtle");
+        L.Set(code);
+        LangButton.Content = L.Code.ToUpperInvariant();
         SpecCpu.Text = cpu ?? L.T("Unknown", "Desconhecida");
         UpdateSummary();
         UpdateGamePath();
@@ -258,8 +258,15 @@ public partial class MainWindow : Window
         SavePref("theme", Theme.Dark ? "dark" : "light");
     }
 
-    void LangEn_Click(object sender, RoutedEventArgs e) { SetLanguage(false); SavePref("lang", "en"); }
-    void LangPt_Click(object sender, RoutedEventArgs e) { SetLanguage(true); SavePref("lang", "pt"); }
+    void Lang_Click(object sender, RoutedEventArgs e) => LangPopup.IsOpen = true;
+
+    void LangPick_Click(object sender, RoutedEventArgs e)
+    {
+        LangPopup.IsOpen = false;
+        var code = (string)((Button)sender).Tag;
+        SetLanguage(code);
+        SavePref("lang", code);
+    }
     void OvOk_Click(object sender, RoutedEventArgs e) => Answer(true);
     void OvCancel_Click(object sender, RoutedEventArgs e) => Answer(false);
     void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

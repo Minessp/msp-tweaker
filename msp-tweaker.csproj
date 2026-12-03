@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Resource Include="Fonts\*.ttf" />
+    <EmbeddedResource Include="Lang\*.json" />
   </ItemGroup>
 
   <ItemGroup>

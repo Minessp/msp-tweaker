@@ -10,7 +10,7 @@
 
       <!-- color brushes come from Theme.cs. IBM Plex Sans embedded from Fonts/ (OFL).
            Type scale: 12 meta and code, 13 secondary, 14 body and row titles, 16 tabs, 20 panel title -->
-      <FontFamily x:Key="Sans">pack://application:,,,/Fonts/#IBM Plex Sans</FontFamily>
+      <FontFamily x:Key="Sans">pack://application:,,,/Fonts/#IBM Plex Sans, pack://application:,,,/Fonts/#IBM Plex Sans Arabic</FontFamily>
       <FontFamily x:Key="Mono">pack://application:,,,/Fonts/#IBM Plex Mono</FontFamily>
       <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
@@ -246,11 +246,12 @@
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Button">
               <Border x:Name="B" Background="{TemplateBinding Background}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
