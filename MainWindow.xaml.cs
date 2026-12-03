@@ -12,7 +12,7 @@ namespace MspTweaker;
 
 public partial class MainWindow : Window
 {
-    const string Prefs = @"HKCU\Software\msp-tweaker";
+    internal const string Prefs = @"HKCU\Software\msp-tweaker";
     readonly List<Card> cards = Catalog.All.Select(t => new Card(t)).ToList();
     readonly ListCollectionView systemView, gamesView;
     readonly string? cpu;
@@ -79,13 +79,14 @@ public partial class MainWindow : Window
         ListPage.Visibility = Detail.Visibility = tool ? Visibility.Collapsed : Visibility.Visible;
         NetworkPage.Visibility = TabNetwork.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TimerPage.Visibility = TabTimer.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        MemoryPage.Visibility = TabMemory.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         List.ItemsSource = games ? gamesView : systemView;
         SpecPanel.Visibility = games ? Visibility.Collapsed : Visibility.Visible;
         GamePanel.Visibility = games ? Visibility.Visible : Visibility.Collapsed;
         UpdateSummary();
     }
 
-    bool ToolTab() => TabNetwork.IsChecked == true || TabTimer.IsChecked == true;
+    bool ToolTab() => TabNetwork.IsChecked == true || TabTimer.IsChecked == true || TabMemory.IsChecked == true;
 
     void SetLanguage(string code)
     {
@@ -94,7 +95,8 @@ public partial class MainWindow : Window
         SpecCpu.Text = cpu ?? L.T("Unknown", "Desconhecida");
         UpdateSummary();
         UpdateGamePath();
-        if (TimerPage.IsVisible) TimerPage.Refresh(); // its texts are set from code
+        if (TimerPage.IsVisible) TimerPage.Refresh(); // these texts are set from code
+        MemoryPage.UpdateAuto();
         foreach (var c in cards) c.Refresh(); // Loc values only re-translate when their bindings refresh
         systemView.Refresh(); // group headers are Loc too, and only rebuild with the view
         gamesView.Refresh();
@@ -216,7 +218,7 @@ public partial class MainWindow : Window
         confirmation?.TrySetResult(r);
     }
 
-    static void SavePref(string name, string value)
+    internal static void SavePref(string name, string value)
     {
         using var k = Registry.CurrentUser.CreateSubKey(@"Software\msp-tweaker", true);
         k.SetValue(name, value);

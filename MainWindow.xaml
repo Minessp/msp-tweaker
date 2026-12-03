@@ -133,6 +133,8 @@
                          Content="{Binding [games], Source={x:Static m:L.I}}"/>
             <RadioButton x:Name="TabNetwork" Style="{StaticResource Tab}" GroupName="Tabs" Checked="Tab_Checked"
                          Content="{Binding [network], Source={x:Static m:L.I}}"/>
+            <RadioButton x:Name="TabMemory" Style="{StaticResource Tab}" GroupName="Tabs" Checked="Tab_Checked"
+                         Content="{Binding [memory], Source={x:Static m:L.I}}"/>
             <RadioButton x:Name="TabTimer" Style="{StaticResource Tab}" GroupName="Tabs" Checked="Tab_Checked"
                          Content="{Binding [timer], Source={x:Static m:L.I}}"/>
           </StackPanel>
@@ -185,6 +187,7 @@
       <!-- detail of the selected tweak -->
       <!-- tool pages fill the whole area below the tabs -->
       <m:NetworkPage x:Name="NetworkPage" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"/>
+      <m:MemoryPage x:Name="MemoryPage" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"/>
       <m:TimerPage x:Name="TimerPage" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"/>
 
       <Border x:Name="Detail" Grid.Row="2" Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
