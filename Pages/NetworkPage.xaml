@@ -5,6 +5,67 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel Margin="32,24,32,32" MaxWidth="1100" HorizontalAlignment="Left">
 
+      <!-- country: picks the regional DNS servers and, later, the nearest game regions -->
+      <DockPanel Margin="0,0,0,24">
+        <TextBlock Text="{Binding [country], Source={x:Static m:L.I}}" Style="{StaticResource Label}" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <Button x:Name="CountryButton" Style="{StaticResource Secondary}" HorizontalAlignment="Left" Click="Country_Click"/>
+        <Popup x:Name="CountryPopup" PlacementTarget="{Binding ElementName=CountryButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+          <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" Padding="0,4">
+            <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+              <ItemsControl x:Name="CountryList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Caption}" Width="260" Height="32" HorizontalContentAlignment="Left" Padding="12,0"
+                            FontFamily="{StaticResource Sans}" FontSize="13" Content="{Binding Name}" Tag="{Binding Code}" Click="CountryPick_Click"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+        </Popup>
+      </DockPanel>
+
+      <!-- DNS: measure public resolvers from here, then use one -->
+      <TextBlock Text="DNS" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>
+      <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20" Margin="0,0,0,32">
+        <StackPanel>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="24,0,0,0">
+              <Button x:Name="DnsRevert" Style="{StaticResource Secondary}" Margin="0,0,8,0" Visibility="Collapsed"
+                      Content="{Binding [dnsRevert], Source={x:Static m:L.I}}" Click="DnsRevert_Click"/>
+              <Button x:Name="DnsRun" Style="{StaticResource Secondary}" Content="{Binding [diagRun], Source={x:Static m:L.I}}" Click="DnsRun_Click"/>
+            </StackPanel>
+            <TextBlock Text="{Binding [dnsBody], Source={x:Static m:L.I}}" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Muted}"/>
+          </DockPanel>
+          <TextBlock x:Name="DnsCurrent" Style="{StaticResource Body}" FontSize="13" Margin="0,12,0,0"/>
+          <ItemsControl x:Name="DnsList" Margin="0,8,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+                  <Grid Height="56">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="200"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Head}" FontSize="14"/>
+                      <TextBlock Text="{Binding IpText}" FontFamily="{StaticResource Mono}" FlowDirection="LeftToRight" HorizontalAlignment="Left"
+                                 FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Result}" Style="{StaticResource Body}" FontSize="13" VerticalAlignment="Center"
+                               Typography.NumeralAlignment="Tabular"/>
+                    <Button Grid.Column="2" Style="{StaticResource Secondary}" MinWidth="96" VerticalAlignment="Center" Content="{Binding UseText}"
+                            IsEnabled="{Binding CanUse}" Tag="{Binding}" Click="DnsUse_Click"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="DnsError" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Warn}" Margin="0,12,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+      </Border>
+
       <!-- read-only connection test: where loss or jitter starts -->
       <StackPanel>
         <TextBlock Text="{Binding [diag], Source={x:Static m:L.I}}" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>

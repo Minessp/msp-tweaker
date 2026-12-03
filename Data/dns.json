@@ -1,0 +1,18 @@
+{
+  "_note": "Public resolvers that answered plain UDP queries on 2026-12-03. Removed then: FDN, Digitale Gesellschaft, Mullvad (DoH/DoT only), DNS.WATCH (lossy). countries = ISO 3166 codes where the entry is offered; absent = everywhere.",
+  "servers": [
+    { "name": "Cloudflare", "ips": ["1.1.1.1", "1.0.0.1"], "url": "https://one.one.one.one/dns/" },
+    { "name": "Google Public DNS", "ips": ["8.8.8.8", "8.8.4.4"], "url": "https://developers.google.com/speed/public-dns" },
+    { "name": "Quad9", "ips": ["9.9.9.9", "149.112.112.112"], "url": "https://quad9.net/service/service-addresses-and-features/", "filter": true },
+    { "name": "OpenDNS", "ips": ["208.67.222.222", "208.67.220.220"], "url": "https://www.opendns.com/setupguide/" },
+    { "name": "AdGuard DNS (non-filtering)", "ips": ["94.140.14.140", "94.140.14.141"], "url": "https://adguard-dns.io/en/public-dns.html" },
+    { "name": "Control D (free)", "ips": ["76.76.2.0", "76.76.10.0"], "url": "https://controld.com/free-dns" },
+    { "name": "DNS4EU (no filtering)", "ips": ["86.54.11.100", "86.54.11.200"], "url": "https://www.joindns4.eu/for-public",
+      "countries": ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"] },
+    { "name": "CZ.NIC ODVR", "ips": ["193.17.47.1", "185.43.135.1"], "url": "https://www.nic.cz/odvr/", "countries": ["CZ", "SK"] },
+    { "name": "Yandex DNS", "ips": ["77.88.8.8", "77.88.8.1"], "url": "https://dns.yandex.com/", "countries": ["RU", "BY", "KZ", "UZ", "AM", "AZ", "KG", "TJ", "TM", "TR"] },
+    { "name": "AliDNS", "ips": ["223.5.5.5", "223.6.6.6"], "url": "https://www.alidns.com/", "countries": ["CN", "HK", "MO", "TW", "SG"] },
+    { "name": "DNSPod", "ips": ["119.29.29.29", "119.28.28.28"], "url": "https://www.dnspod.cn/products/publicdns", "countries": ["CN", "HK", "MO"] },
+    { "name": "114DNS", "ips": ["114.114.114.114", "114.114.115.115"], "url": "https://www.114dns.com/", "countries": ["CN"] }
+  ]
+}

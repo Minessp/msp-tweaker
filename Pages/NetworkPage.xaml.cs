@@ -5,7 +5,97 @@ namespace MspTweaker;
 
 public partial class NetworkPage : UserControl
 {
-    public NetworkPage() => InitializeComponent();
+    const string DnsId = "dns";
+
+    public sealed record DnsServer(string Name, string[] Ips, string Url, bool Filter = false, string[]? Countries = null);
+
+    public sealed record DnsRow(DnsServer S, string Result, bool Current)
+    {
+        public string Name => S.Filter ? S.Name + L.T(" (blocks malware domains)", " (bloqueia domínios de malware)") : S.Name;
+        public string IpText => string.Join("  ", S.Ips);
+        public string UseText => Current ? L.T("In use", "Em uso") : L.T("Use", "Usar");
+        public bool CanUse => !Current;
+    }
+
+    static readonly DnsServer[] Servers = LoadServers();
+    readonly Dictionary<string, Dns.Result> measured = [];
+    string country;
+
+    static DnsServer[] LoadServers()
+    {
+        using var s = typeof(NetworkPage).Assembly.GetManifestResourceStream("MspTweaker.Data.dns.json")!;
+        using var doc = System.Text.Json.JsonDocument.Parse(s);
+        return System.Text.Json.JsonSerializer.Deserialize<DnsServer[]>(doc.RootElement.GetProperty("servers"), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+    }
+
+    public NetworkPage()
+    {
+        InitializeComponent();
+        country = Sys.RegGet(MainWindow.Prefs, "country") as string ?? System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName;
+        IsVisibleChanged += (_, _) => { if (IsVisible) Refresh(); };
+    }
+
+    // every country .NET knows, named in the Windows display language
+    static IEnumerable<(string Code, string Name)> Countries() =>
+        System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.SpecificCultures)
+            .Select(c => { try { return new System.Globalization.RegionInfo(c.Name); } catch (ArgumentException) { return null; } })
+            .OfType<System.Globalization.RegionInfo>().Where(r => r.TwoLetterISORegionName.Length == 2)
+            .DistinctBy(r => r.TwoLetterISORegionName).Select(r => (r.TwoLetterISORegionName, r.DisplayName)).OrderBy(r => r.DisplayName);
+
+    public void Refresh()
+    {
+        CountryButton.Content = Countries().FirstOrDefault(c => c.Code == country).Name ?? country;
+        var current = Sys.CurrentDns();
+        DnsCurrent.Text = L.T("In use now: ", "Em uso agora: ") + (current.Length == 0 ? "—" : string.Join(", ", current));
+        DnsRevert.Visibility = Backup.Has(DnsId) ? Visibility.Visible : Visibility.Collapsed;
+        DnsList.ItemsSource = Servers.Where(x => x.Countries is null || x.Countries.Contains(country))
+            .Select(x => new DnsRow(x, measured.TryGetValue(x.Ips[0], out var r) ? Describe(r) : "", current.Length > 0 && current[0] == x.Ips[0]))
+            .OrderBy(r => measured.TryGetValue(r.S.Ips[0], out var m) && m.Lost < m.Sent ? m.MedianMs + 10000.0 * m.Lost / m.Sent : double.MaxValue)
+            .ToList();
+    }
+
+    static string Describe(Dns.Result r) =>
+        r.Lost == r.Sent ? L.T("No reply", "Sem resposta")
+        : r.Lost == 0 ? $"{r.MedianMs:0} ms"
+        : L.T($"{r.MedianMs:0} ms, {100.0 * r.Lost / r.Sent:0}% lost", $"{r.MedianMs:0} ms, {100.0 * r.Lost / r.Sent:0}% perdidas");
+
+    void Country_Click(object sender, RoutedEventArgs e)
+    {
+        CountryList.ItemsSource ??= Countries().Select(c => new { c.Code, c.Name }).ToList();
+        CountryPopup.IsOpen = true;
+    }
+
+    void CountryPick_Click(object sender, RoutedEventArgs e)
+    {
+        CountryPopup.IsOpen = false;
+        country = (string)((Button)sender).Tag;
+        MainWindow.SavePref("country", country);
+        Refresh();
+    }
+
+    async void DnsRun_Click(object sender, RoutedEventArgs e)
+    {
+        DnsRun.IsEnabled = false;
+        DnsError.Visibility = Visibility.Collapsed;
+        var shown = ((IEnumerable<DnsRow>)DnsList.ItemsSource).Select(r => r.S.Ips[0]).ToList();
+        DnsList.ItemsSource = ((IEnumerable<DnsRow>)DnsList.ItemsSource).Select(r => r with { Result = L.T("Measuring…", "Medindo…") }).ToList();
+        foreach (var r in await Task.WhenAll(shown.Select(ip => Dns.Bench(ip)))) measured[r.Server] = r;
+        DnsRun.IsEnabled = true;
+        Refresh();
+    }
+
+    async void DnsUse_Click(object sender, RoutedEventArgs e) =>
+        await DnsChange(() => Sys.DnsSet(DnsId, ((DnsRow)((Button)sender).Tag).S.Ips));
+
+    async void DnsRevert_Click(object sender, RoutedEventArgs e) => await DnsChange(() => Backup.Restore(DnsId));
+
+    async Task DnsChange(Action change)
+    {
+        DnsError.Visibility = Visibility.Collapsed;
+        try { await Task.Run(change); }
+        catch (Exception ex) { DnsError.Text = MainWindow.Msg(ex); DnsError.Visibility = Visibility.Visible; }
+        Refresh();
+    }
 
     async void Diag_Click(object sender, RoutedEventArgs e)
     {

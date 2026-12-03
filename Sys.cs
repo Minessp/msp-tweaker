@@ -389,15 +389,47 @@ static class Sys
 
     [DllImport("iphlpapi.dll")] static extern int GetBestInterface(uint destination, out uint index);
 
-    // gateway of the interface Windows routes internet traffic through, so VPN adapters with their own gateway are skipped
-    public static System.Net.IPAddress? Gateway()
+    // the interface Windows routes internet traffic through, so VPN adapters with their own gateway are skipped
+    public static NetworkInterface? InternetNic()
     {
         if (GetBestInterface(BitConverter.ToUInt32(System.Net.IPAddress.Parse("1.1.1.1").GetAddressBytes()), out var index) != 0) return null;
-        return System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
-            .Where(n => n.Supports(System.Net.NetworkInformation.NetworkInterfaceComponent.IPv4) && n.GetIPProperties().GetIPv4Properties()?.Index == index)
-            .SelectMany(n => n.GetIPProperties().GatewayAddresses)
-            .Select(g => g.Address)
+        return NetworkInterface.GetAllNetworkInterfaces()
+            .FirstOrDefault(n => n.Supports(NetworkInterfaceComponent.IPv4) && n.GetIPProperties().GetIPv4Properties()?.Index == index);
+    }
+
+    public static System.Net.IPAddress? Gateway() =>
+        InternetNic()?.GetIPProperties().GatewayAddresses.Select(g => g.Address)
             .FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
+
+    // ---------- DNS ----------
+
+    [DllImport("dnsapi.dll")] static extern bool DnsFlushResolverCache();
+
+    public static string[] CurrentDns() =>
+        InternetNic()?.GetIPProperties().DnsAddresses.Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+            .Select(a => a.ToString()).ToArray() ?? [];
+
+    // shortcut: IPv4 only; an IPv6 resolver handed out by the router stays in use. Upgrade if users on IPv6 report no change.
+    public static void DnsSet(string id, string[] servers)
+    {
+        var nic = InternetNic() ?? throw new InvalidOperationException(L.T("No internet adapter found.", "Nenhum adaptador com internet encontrado."));
+        // the static list lives here; empty means the adapter takes DNS from DHCP
+        var old = RegGet($@"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{nic.Id}", "NameServer") as string ?? "";
+        Backup.Remember(id, "dns|" + nic.Id, old);
+        DnsWrite(nic.Id, string.Join(",", servers));
+    }
+
+    static void DnsWrite(string guid, string servers)
+    {
+        var list = servers.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries);
+        foreach (var a in Wmi($"SELECT * FROM Win32_NetworkAdapterConfiguration WHERE SettingID='{guid}'"))
+        {
+            var args = a.GetMethodParameters("SetDNSServerSearchOrder");
+            args["DNSServerSearchOrder"] = list.Length == 0 ? null : list; // null = back to DHCP
+            if (Convert.ToUInt32(a.InvokeMethod("SetDNSServerSearchOrder", args, null)["ReturnValue"]) is var r and not (0 or 1)) // 1 = needs reboot
+                throw new InvalidOperationException($"SetDNSServerSearchOrder failed: {r}");
+        }
+        DnsFlushResolverCache();
     }
 
     // ---------- bcdedit ----------
@@ -607,6 +639,7 @@ static class Sys
             case "nic": NicWrite([(p[2], p[1], old!)]); break;
             case "bcd": BcdWrite(p[1], old); break;
             case "plan": Run(Powercfg, "/setactive " + old); break;
+            case "dns": DnsWrite(p[1], old ?? ""); break;
             case "ini":
                 var n = key.Split('|', 4);
                 IniWrite(n[3], n[1], n[2], old);
