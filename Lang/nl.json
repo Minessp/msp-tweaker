@@ -243,5 +243,20 @@
 "If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Als het apparaat MSI niet echt ondersteunt, start het misschien niet, zelfs met een zwart scherm bij het opstarten. Herstellen: Veilige modus, open Msp Tweaker en zet terug. Herstart nodig.",
 "Home": "Start",
 "Disk": "Schijf",
-"Maximize": "Maximaliseren"
+"Maximize": "Maximaliseren",
+"When it helps": "Wanneer het helpt",
+"Create a restore point": "Herstelpunt maken",
+"Back up the original and apply": "Origineel bewaren en toepassen",
+"Put the original back": "Origineel terugzetten",
+"Read the live state back": "Werkelijke status controleren",
+"Takes effect after a reboot": "Werkt na een herstart",
+"Pick a tweak to see what it does and exactly what it changes.": "Kies een aanpassing om te zien wat die doet en wat er precies verandert.",
+"Apply {0} safe tweaks": "{0} veilige aanpassingen toepassen",
+"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Nog {0} raken drivers, de kernel of beveiliging. Open ze een voor een en lees de nadelen.",
+"Processor load": "Processorbelasting",
+"Memory in use": "Geheugen in gebruik",
+"Done": "Klaar",
+"Timer": "Timer",
+"Debloat": "Debloat",
+"Internet": "Internet"
 }

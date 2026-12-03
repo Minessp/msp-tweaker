@@ -66,6 +66,9 @@
   --debloat: #c97f00;
   --games: #e02448;
   --home: #e8500f;
+  --ok: #0e9960;
+  --warn: #b97800;
+  --bad: #d92d4a;
   color-scheme: light;
 }
 
@@ -97,3 +100,18 @@ code, .mono { font-family: var(--mono); font-size: 12px; direction: ltr; unicode
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* buttons: filled accent for the main action, ghost for the rest */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 18px; border-radius: var(--r-m);
+  background: var(--accent); color: #fff; font-weight: 600;
+  transition: filter 0.15s, transform 0.1s, box-shadow 0.25s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 6px 22px -8px var(--accent); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
+.btn.ghost:hover:not(:disabled) { background: var(--hover); box-shadow: none; filter: none; }
+.btn.danger { background: var(--bad); }
+:root[data-theme='light'] .btn:not(.ghost) { color: #fff; }

@@ -9,9 +9,9 @@ namespace MspTweaker;
 /// and pushes {ev, d} for live data. Handlers run off the UI thread; window calls hop back with Ui().
 sealed class Bridge
 {
+    // nulls are kept: null is a real answer (a tweak that does not apply to this PC)
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
     };
 

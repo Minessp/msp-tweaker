@@ -243,5 +243,20 @@
 "If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Αν η συσκευή δεν υποστηρίζει πραγματικά MSI, μπορεί να μην ξεκινήσει, ακόμα και με μαύρη οθόνη στην εκκίνηση. Για ανάκτηση: Ασφαλής λειτουργία, άνοιξε το Msp Tweaker και κάνε επαναφορά. Χρειάζεται επανεκκίνηση.",
 "Home": "Αρχική",
 "Disk": "Δίσκος",
-"Maximize": "Μεγιστοποίηση"
+"Maximize": "Μεγιστοποίηση",
+"When it helps": "Πότε βοηθά",
+"Create a restore point": "Δημιουργία σημείου επαναφοράς",
+"Back up the original and apply": "Αποθήκευση αρχικού και εφαρμογή",
+"Put the original back": "Επαναφορά του αρχικού",
+"Read the live state back": "Έλεγχος πραγματικής κατάστασης",
+"Takes effect after a reboot": "Ισχύει μετά από επανεκκίνηση",
+"Pick a tweak to see what it does and exactly what it changes.": "Επιλέξτε μια ρύθμιση για να δείτε τι κάνει και τι ακριβώς αλλάζει.",
+"Apply {0} safe tweaks": "Εφαρμογή {0} ασφαλών ρυθμίσεων",
+"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Άλλες {0} αγγίζουν προγράμματα οδήγησης, τον πυρήνα ή την ασφάλεια. Ανοίξτε τες μία μία και διαβάστε τα μειονεκτήματα.",
+"Processor load": "Φόρτος επεξεργαστή",
+"Memory in use": "Μνήμη σε χρήση",
+"Done": "Ολοκληρώθηκε",
+"Timer": "Timer",
+"Debloat": "Debloat",
+"Internet": "Διαδίκτυο"
 }

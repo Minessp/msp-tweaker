@@ -31,6 +31,11 @@ export function call<T = unknown>(method: string, params?: unknown): Promise<T> 
   });
 }
 
+/// Used by the browser mock to fake pushed events.
+export function emit(event: string, data: unknown) {
+  listeners.get(event)?.forEach((fn) => fn(data));
+}
+
 export function on<T = unknown>(event: string, fn: (data: T) => void): () => void {
   let set = listeners.get(event);
   if (!set) listeners.set(event, (set = new Set()));

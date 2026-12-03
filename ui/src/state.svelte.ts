@@ -10,7 +10,7 @@ export const app = $state({
   theme: 'dark' as 'dark' | 'light',
   languages: [] as Language[],
   i18n: { code: 'en', rtl: false, labels: {} } as I18n,
-  section: 'home' as SectionId,
+  section: (sections.find((s) => '#' + s === location.hash) ?? 'home') as SectionId,
 });
 
 export const t = (key: string) => app.i18n.labels[key] ?? key;

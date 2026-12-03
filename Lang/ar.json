@@ -243,5 +243,20 @@
 "If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "إن لم يكن الجهاز يدعم MSI فعلًا فقد لا يعمل، وقد تظهر شاشة سوداء عند الإقلاع. للاستعادة: الوضع الآمن، افتح Msp Tweaker وتراجع. يتطلب إعادة التشغيل.",
 "Home": "الرئيسية",
 "Disk": "القرص",
-"Maximize": "تكبير"
+"Maximize": "تكبير",
+"When it helps": "متى يفيد",
+"Create a restore point": "إنشاء نقطة استعادة",
+"Back up the original and apply": "حفظ الأصل والتطبيق",
+"Put the original back": "إعادة الأصل",
+"Read the live state back": "التحقق من الحالة الفعلية",
+"Takes effect after a reboot": "يسري بعد إعادة التشغيل",
+"Pick a tweak to see what it does and exactly what it changes.": "اختر تعديلاً لترى ما يفعله وما الذي يغيّره بالضبط.",
+"Apply {0} safe tweaks": "تطبيق {0} من التعديلات الآمنة",
+"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "{0} أخرى تمس برامج التشغيل أو النواة أو الأمان. افتحها واحدًا تلو الآخر واقرأ السلبيات.",
+"Processor load": "حمل المعالج",
+"Memory in use": "الذاكرة المستخدمة",
+"Done": "تم",
+"Timer": "Timer",
+"Debloat": "Debloat",
+"Internet": "الإنترنت"
 }

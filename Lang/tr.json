@@ -243,5 +243,20 @@
 "If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Cihaz MSI'yi gerçekten desteklemiyorsa başlamayabilir, hatta açılışta siyah ekran verebilir. Kurtarmak için: Güvenli Mod, Msp Tweaker'ı aç ve geri al. Yeniden başlatma gerekir.",
 "Home": "Ana sayfa",
 "Disk": "Disk",
-"Maximize": "Ekranı kapla"
+"Maximize": "Ekranı kapla",
+"When it helps": "Ne zaman işe yarar",
+"Create a restore point": "Geri yükleme noktası oluştur",
+"Back up the original and apply": "Orijinali yedekle ve uygula",
+"Put the original back": "Orijinali geri koy",
+"Read the live state back": "Gerçek durumu kontrol et",
+"Takes effect after a reboot": "Yeniden başlatmadan sonra etkili olur",
+"Pick a tweak to see what it does and exactly what it changes.": "Ne yaptığını ve tam olarak neyi değiştirdiğini görmek için bir ayar seçin.",
+"Apply {0} safe tweaks": "{0} güvenli ayarı uygula",
+"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "{0} tanesi daha sürücülere, çekirdeğe veya güvenliğe dokunuyor. Tek tek açıp dezavantajlarını okuyun.",
+"Processor load": "İşlemci yükü",
+"Memory in use": "Kullanılan bellek",
+"Done": "Tamamlandı",
+"Timer": "Timer",
+"Debloat": "Debloat",
+"Internet": "İnternet"
 }

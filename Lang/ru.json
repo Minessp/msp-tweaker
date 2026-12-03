@@ -243,5 +243,20 @@
 "If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Если устройство на самом деле не поддерживает MSI, оно может не запуститься, вплоть до чёрного экрана при загрузке. Восстановление: безопасный режим, откройте Msp Tweaker и откатите. Нужна перезагрузка.",
 "Home": "Главная",
 "Disk": "Диск",
-"Maximize": "Развернуть"
+"Maximize": "Развернуть",
+"When it helps": "Когда помогает",
+"Create a restore point": "Создать точку восстановления",
+"Back up the original and apply": "Сохранить исходное и применить",
+"Put the original back": "Вернуть исходное",
+"Read the live state back": "Проверить фактическое состояние",
+"Takes effect after a reboot": "Вступит в силу после перезагрузки",
+"Pick a tweak to see what it does and exactly what it changes.": "Выберите настройку, чтобы увидеть, что она делает и что именно меняет.",
+"Apply {0} safe tweaks": "Применить безопасные настройки: {0}",
+"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Ещё {0} затрагивают драйверы, ядро или безопасность. Откройте их по одной и прочитайте минусы.",
+"Processor load": "Загрузка процессора",
+"Memory in use": "Используемая память",
+"Done": "Готово",
+"Timer": "Timer",
+"Debloat": "Debloat",
+"Internet": "Интернет"
 }

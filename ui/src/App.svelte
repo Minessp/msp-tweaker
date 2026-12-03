@@ -5,8 +5,13 @@
   import TitleBar from './lib/TitleBar.svelte';
   import Home from './pages/Home.svelte';
   import Placeholder from './pages/Placeholder.svelte';
+  import Tweaks from './pages/Tweaks.svelte';
+  import Dialog from './lib/Dialog.svelte';
+  import { loadTweaks } from './tweaks.svelte';
 
   init();
+  // catalog texts are translated in C#, so they are fetched again when the language changes
+  $effect(() => { if (app.ready && app.i18n.code) loadTweaks(); });
 </script>
 
 {#if app.ready}
@@ -18,6 +23,8 @@
         <section class="page" in:fly={{ y: 12, duration: 320, delay: 60 }} out:fade={{ duration: 90 }}>
           {#if app.section === 'home'}
             <Home />
+          {:else if app.section === 'system' || app.section === 'games'}
+            <Tweaks game={app.section === 'games'} />
           {:else}
             <Placeholder title={t(app.section)} />
           {/if}
@@ -25,6 +32,7 @@
       {/key}
     </main>
   </div>
+  <Dialog />
 {/if}
 
 <style>

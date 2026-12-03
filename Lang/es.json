@@ -243,5 +243,20 @@
 "If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Si el dispositivo no admite MSI de verdad, puede no arrancar, incluso con pantalla negra al iniciar. Para recuperarlo: Modo seguro, abre Msp Tweaker y revierte. Requiere reinicio.",
 "Home": "Inicio",
 "Disk": "Disco",
-"Maximize": "Maximizar"
+"Maximize": "Maximizar",
+"When it helps": "Cuándo ayuda",
+"Create a restore point": "Crear un punto de restauración",
+"Back up the original and apply": "Guardar el original y aplicar",
+"Put the original back": "Restaurar el original",
+"Read the live state back": "Comprobar el estado real",
+"Takes effect after a reboot": "Surte efecto tras reiniciar",
+"Pick a tweak to see what it does and exactly what it changes.": "Elige un ajuste para ver qué hace y qué cambia exactamente.",
+"Apply {0} safe tweaks": "Aplicar {0} ajustes seguros",
+"{0} more touch drivers, the kernel or security. Open them one by one and read the trade-offs.": "Otros {0} tocan controladores, el kernel o la seguridad. Ábrelos uno a uno y lee las desventajas.",
+"Processor load": "Carga del procesador",
+"Memory in use": "Memoria en uso",
+"Done": "Listo",
+"Timer": "Timer",
+"Debloat": "Debloat",
+"Internet": "Internet"
 }

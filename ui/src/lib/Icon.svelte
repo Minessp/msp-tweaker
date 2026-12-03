@@ -18,6 +18,10 @@
     close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
     check: 'M5 12.5l4.5 4.5L19 7.5',
     chevron: 'M9 6l6 6-6 6',
+    alert: 'M12 4l9 16H3zM12 10v4M12 17h.01',
+    reboot: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4',
+    lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
+    folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   };
   let { name, size = 20 }: { name: string; size?: number } = $props();
 </script>
