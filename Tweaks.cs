@@ -327,7 +327,8 @@ static class Catalog
                 "Drivers maliciosos ou vulneráveis passam a carregar sem essa barreira. Políticas corporativas e alguns anti-cheats podem exigir HVCI ligado. Exige reinício."),
             Same(Hvci + @"\Enabled = 0"),
             true,
-            () => Sys.Ps(@"(Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard).SecurityServicesRunning -contains 2") == "False",
+            () => !(Sys.Wmi("SELECT SecurityServicesRunning FROM Win32_DeviceGuard", @"root\Microsoft\Windows\DeviceGuard")
+                .FirstOrDefault()?["SecurityServicesRunning"] is uint[] running && running.Contains(2u)), // 2 = HVCI
             id => Sys.RegSet(id, Hvci, "Enabled", 0)),
 
         new("vbs", Kernel, Stripe.Black,
@@ -340,7 +341,7 @@ static class Catalog
                 "Quebra WSL2, Docker Desktop, Hyper-V, Sandbox e o Windows Hello com segurança aprimorada. Desliga junto a Integridade de Memória. Se a VBS foi imposta por política corporativa ou UEFI lock, não desliga. Exige reinício." + BitLockerPt),
             Same("bcdedit /set {current} hypervisorlaunchtype off\n" + DeviceGuard + @"\EnableVirtualizationBasedSecurity = 0"),
             true,
-            () => Sys.Ps("(Get-CimInstance Win32_ComputerSystem).HypervisorPresent") == "False",
+            () => Sys.Wmi("SELECT HypervisorPresent FROM Win32_ComputerSystem")[0]["HypervisorPresent"] is false,
             id =>
             {
                 Sys.BcdSet(id, "hypervisorlaunchtype", "off");

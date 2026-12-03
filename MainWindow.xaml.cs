@@ -46,7 +46,7 @@ public partial class MainWindow : Window
             foreach (var c in cards) _ = Read(c);
             SpecGpu.Text = await Task.Run(() =>
             {
-                try { return Sys.Ps("(Get-CimInstance Win32_VideoController | Where-Object PNPDeviceID -like 'PCI\\*' | ForEach-Object Name) -join ', '"); }
+                try { return Sys.GpuNames(); }
                 catch (Exception) { return "?"; }
             });
             gamePath = await Task.Run(() => { try { return Sys.FortniteExe(); } catch (Exception) { return null; } });

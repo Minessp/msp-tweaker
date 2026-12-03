@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Management;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -14,7 +16,6 @@ static class Sys
     // absolute paths: an elevated app must not resolve tools from the current directory
     static readonly string Powercfg = Path.Combine(Environment.SystemDirectory, "powercfg.exe");
     static readonly string Bcdedit = Path.Combine(Environment.SystemDirectory, "bcdedit.exe");
-    static readonly string PowerShell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
     public static readonly string Shutdown = Path.Combine(Environment.SystemDirectory, "shutdown.exe");
 
     [DllImport("kernel32.dll")] static extern uint GetOEMCP();
@@ -42,15 +43,12 @@ static class Sys
         return output;
     }
 
-    public static string Ps(string script)
+    // WMI in-process instead of PowerShell: no 300-600 ms interpreter start per read
+    public static List<ManagementObject> Wmi(string query, string scope = @"root\cimv2")
     {
-        var full = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
-                   "try{" + script + "}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}";
-        var b64 = Convert.ToBase64String(Encoding.Unicode.GetBytes(full));
-        return Run(PowerShell, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + b64, new UTF8Encoding(false)).Trim();
+        using var s = new ManagementObjectSearcher(scope, query);
+        return s.Get().Cast<ManagementObject>().ToList();
     }
-
-    static string Q(string s) => "'" + s.Replace("'", "''") + "'";
 
     // ---------- registry ----------
 
@@ -170,8 +168,14 @@ static class Sys
     // dual-CCD X3D parts: only one CCD has the V-Cache, and AMD's driver parks the other one during games
     public static bool DualCcdX3D() => Regex.IsMatch(CpuName(), @"\b(7900|7950|9900|9950)X3D\b");
 
-    public static int RefreshRate() =>
-        int.Parse(Ps("(Get-CimInstance Win32_VideoController | Where-Object PNPDeviceID -like 'PCI\\*' | Where-Object CurrentRefreshRate | Select-Object -First 1).CurrentRefreshRate"));
+    // physical GPUs only: remote and basic display adapters are not PCI devices
+    static List<ManagementObject> PciGpus() =>
+        Wmi("SELECT Name, PNPDeviceID, CurrentRefreshRate FROM Win32_VideoController")
+            .Where(o => (o["PNPDeviceID"] as string)?.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) == true).ToList();
+
+    public static string GpuNames() => string.Join(", ", PciGpus().Select(o => o["Name"]));
+    public static int GpuCount() => PciGpus().Count;
+    public static int RefreshRate() => PciGpus().Select(o => Convert.ToInt32(o["CurrentRefreshRate"] ?? 0)).FirstOrDefault(r => r > 0);
 
     // ---------- NVIDIA driver profile (NVAPI DRS, the store the NVIDIA Control Panel writes) ----------
 
@@ -321,16 +325,44 @@ static class Sys
 
     const string NetClass = @"HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
 
-    // class subkeys of physical adapters whose description matches; the class key is where NDIS reads keywords like *RSS
-    public static string[] NicKeys(string descriptionRegex) =>
-        Ps($"$c = Get-ChildItem 'Registry::{NetClass.Replace("HKLM", "HKEY_LOCAL_MACHINE")}' -ErrorAction SilentlyContinue; " +
-           $"Get-NetAdapter -Physical | Where-Object InterfaceDescription -match {Q(descriptionRegex)} | ForEach-Object {{ $g = $_.InterfaceGuid; " +
-           "$c | Where-Object { (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).NetCfgInstanceId -eq $g } | ForEach-Object { $_.Name } }")
-        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Select(k => k.Replace("HKEY_LOCAL_MACHINE", "HKLM")).ToArray();
+    public sealed record Nic(string Name, string Guid, string ClassKey, string Description, NetworkInterfaceType Type);
 
-    public static void NicRestart(string descriptionRegex) =>
-        Ps($"Get-NetAdapter -Physical | Where-Object InterfaceDescription -match {Q(descriptionRegex)} | Restart-NetAdapter");
+    // present physical adapters; NCF_PHYSICAL (0x4) in Characteristics separates them from VPN and Hyper-V adapters.
+    // The class key is where NDIS reads keywords like *RSS.
+    public static List<Nic> Nics()
+    {
+        var present = NetworkInterface.GetAllNetworkInterfaces().ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
+        using var cls = Hive(NetClass, out var sub).OpenSubKey(sub);
+        var list = new List<Nic>();
+        foreach (var name in cls?.GetSubKeyNames() ?? [])
+        {
+            if (!Regex.IsMatch(name, @"^\d{4}$")) continue; // skips "Properties", which even admins cannot open
+            using var k = cls!.OpenSubKey(name);
+            if (k?.GetValue("NetCfgInstanceId") is not string guid || !present.TryGetValue(guid, out var ni)) continue;
+            if ((Convert.ToInt32(k.GetValue("Characteristics") ?? 0) & 0x4) == 0) continue;
+            list.Add(new(ni.Name, guid, $@"{NetClass}\{name}", ni.Description, ni.NetworkInterfaceType));
+        }
+        return list;
+    }
+
+    static IEnumerable<Nic> NicsMatching(string descriptionRegex) =>
+        Nics().Where(n => Regex.IsMatch(n.Description, descriptionRegex, RegexOptions.IgnoreCase));
+
+    public static string[] NicKeys(string descriptionRegex) => NicsMatching(descriptionRegex).Select(n => n.ClassKey).ToArray();
+
+    public static void NicRestart(string descriptionRegex)
+    {
+        foreach (var n in NicsMatching(descriptionRegex)) NicRestart(n);
+    }
+
+    // what Restart-NetAdapter does: the driver re-reads its keywords on enable
+    static void NicRestart(Nic n)
+    {
+        foreach (var a in Wmi($"SELECT * FROM Win32_NetworkAdapter WHERE GUID='{n.Guid}'"))
+            foreach (var m in new[] { "Disable", "Enable" })
+                if (Convert.ToUInt32(a.InvokeMethod(m, null)) is var r and not 0)
+                    throw new InvalidOperationException($"{m} {n.Name}: error {r}");
+    }
 
     // ---------- connection test ----------
 
@@ -383,20 +415,39 @@ static class Sys
     static void BcdWrite(string element, string? value)
     {
         // changing boot config with BitLocker on can trigger recovery; Microsoft's procedure is to suspend for one reboot
-        Ps("if (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue) { $v = Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction SilentlyContinue; " +
-           "if ($v.ProtectionStatus -eq 'On') { Suspend-BitLocker -MountPoint $env:SystemDrive -RebootCount 1 | Out-Null } }");
+        SuspendBitLocker();
         Run(Bcdedit, value is null ? $"/deletevalue {{current}} {element}" : $"/set {{current}} {element} {value}");
+    }
+
+    static void SuspendBitLocker()
+    {
+        List<ManagementObject> vols;
+        try
+        {
+            vols = Wmi($"SELECT * FROM Win32_EncryptableVolume WHERE DriveLetter='{Environment.SystemDirectory[..2]}'",
+                @"root\CIMV2\Security\MicrosoftVolumeEncryption");
+        }
+        catch (ManagementException e) when (e.ErrorCode == ManagementStatus.InvalidNamespace) { return; } // edition without BitLocker
+        foreach (var v in vols)
+        {
+            if (Convert.ToUInt32(v.InvokeMethod("GetProtectionStatus", null, null)["ProtectionStatus"]) != 1) continue; // 1 = on
+            var args = v.GetMethodParameters("DisableKeyProtectors");
+            args["DisableCount"] = 1u; // re-enables itself after one reboot, like Suspend-BitLocker -RebootCount 1
+            if (Convert.ToUInt32(v.InvokeMethod("DisableKeyProtectors", args, null)["ReturnValue"]) is var r and not 0)
+                throw new InvalidOperationException($"BitLocker suspend failed: 0x{r:X8}");
+        }
     }
 
     // ---------- network adapter ----------
 
-    const string Ethernet = "Get-NetAdapter -Physical | Where-Object NdisPhysicalMedium -eq 14"; // 14 = 802.3
+    // the driver's current value: the class key's own value, else the INF default under Ndi\Params
+    static string? NicValue(string key, string keyword) =>
+        RegGet(key, keyword)?.ToString() ?? RegGet($@"{key}\Ndi\Params\{keyword}", "default")?.ToString();
 
     public static List<(string Name, string Keyword, string Value)> NicProps(string[] keywords) =>
-        Ps($"{Ethernet} | Get-NetAdapterAdvancedProperty -AllProperties | Where-Object {{ $_.RegistryKeyword -in @({string.Join(",", keywords.Select(Q))}) }} | " +
-           "ForEach-Object { \"$($_.Name)`t$($_.RegistryKeyword)`t$($_.RegistryValue)\" }")
-        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Select(l => l.Split('\t')).Select(p => (p[0], p[1], p[2])).ToList();
+        Nics().Where(n => n.Type == NetworkInterfaceType.Ethernet)
+            .SelectMany(n => keywords.Select(kw => (n.Name, kw, Value: NicValue(n.ClassKey, kw))))
+            .Where(p => p.Value is not null).Select(p => (p.Name, p.kw, p.Value!)).ToList();
 
     // null = no adapter has these properties
     public static bool? NicAll(string[] keywords, string value)
@@ -415,17 +466,22 @@ static class Sys
     static void NicWrite(List<(string Name, string Keyword, string Value)> props)
     {
         if (props.Count == 0) return;
-        Ps(string.Concat(props.Select(p => $"Set-NetAdapterAdvancedProperty -Name {Q(p.Name)} -RegistryKeyword {Q(p.Keyword)} -RegistryValue {Q(p.Value)} -NoRestart;")) +
-           string.Concat(props.Select(p => p.Name).Distinct().Select(n => $"Restart-NetAdapter -Name {Q(n)};")));
+        var nics = Nics();
+        foreach (var g in props.GroupBy(p => p.Name))
+        {
+            var n = nics.FirstOrDefault(x => x.Name == g.Key) ?? throw new InvalidOperationException("adapter not found: " + g.Key);
+            foreach (var p in g) RegWrite(n.ClassKey, p.Keyword, p.Value); // Set-NetAdapterAdvancedProperty writes the same REG_SZ
+            NicRestart(n);
+        }
     }
 
-    public static bool HasWifi() => Ps("[bool](Get-NetAdapter -Physical | Where-Object NdisPhysicalMedium -eq 9)") == "True"; // 9 = 802.11
+    public static bool HasWifi() => Nics().Any(n => n.Type == NetworkInterfaceType.Wireless80211);
 
     // ---------- MSI ----------
 
     public static string[] MsiDevices() =>
-        Ps("Get-CimInstance Win32_PnPEntity -Filter \"PNPClass='Display' OR PNPClass='Net'\" | Where-Object DeviceID -like 'PCI\\*' | ForEach-Object DeviceID")
-        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Wmi("SELECT DeviceID FROM Win32_PnPEntity WHERE PNPClass='Display' OR PNPClass='Net'")
+            .Select(o => (string)o["DeviceID"]).Where(d => d.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase)).ToArray();
 
     public static string MsiKey(string device) =>
         $@"HKLM\SYSTEM\CurrentControlSet\Enum\{device}\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties";
@@ -451,8 +507,6 @@ static class Sys
         return null;
     }
 
-    // physical GPUs only: remote and basic display adapters are not PCI devices
-    public static int GpuCount() => int.Parse(Ps("@(Get-CimInstance Win32_VideoController | Where-Object PNPDeviceID -like 'PCI\\*').Count"));
 
     // ---------- ini ----------
 
@@ -524,8 +578,18 @@ static class Sys
 
     // ---------- system safety ----------
 
-    public static void CreateRestorePoint() =>
-        Ps("Checkpoint-Computer -Description 'msp-tweaker' -RestorePointType MODIFY_SETTINGS -WarningVariable w -WarningAction SilentlyContinue; if ($w) { throw $w[0].Message }");
+    public static void CreateRestorePoint()
+    {
+        // Windows silently skips a point within 24 h of the last one; Checkpoint-Computer reported that, so do we
+        var last = Wmi("SELECT CreationTime FROM SystemRestore", @"root\default")
+            .Select(o => ManagementDateTimeConverter.ToDateTime((string)o["CreationTime"])).DefaultIfEmpty().Max();
+        if (DateTime.Now - last < TimeSpan.FromHours(24))
+            throw new InvalidOperationException(L.T("Windows allows one restore point per 24 hours; the last one is from ",
+                "o Windows permite um ponto por 24 horas; o último é de ") + last.ToString("g"));
+        using var sr = new ManagementClass(@"root\default", "SystemRestore", null);
+        if (Convert.ToUInt32(sr.InvokeMethod("CreateRestorePoint", ["msp-tweaker", 12u, 100u])) is var r and not 0) // MODIFY_SETTINGS, BEGIN_SYSTEM_CHANGE
+            throw new System.ComponentModel.Win32Exception((int)r);
+    }
 
     // ---------- undo ----------
 
