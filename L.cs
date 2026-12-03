@@ -51,6 +51,7 @@ public sealed class L : INotifyPropertyChanged
     {
         ["system"] = ("System", "Sistema"),
         ["games"] = ("Games", "Jogos"),
+        ["network"] = ("Network", "Rede"),
         ["tweaks"] = ("Tweaks", "Ajustes"),
         ["cpu"] = ("Processor", "Processador"),
         ["gpu"] = ("Graphics", "Vídeo"),

@@ -73,12 +73,6 @@
     </Style>
 
     <!-- label over value, like a spec sheet -->
-    <Style x:Key="SpecValue" TargetType="TextBlock" BasedOn="{StaticResource Body}">
-      <Setter Property="FontWeight" Value="Medium"/>
-      <Setter Property="TextWrapping" Value="NoWrap"/>
-      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-      <Setter Property="Margin" Value="0,4,0,0"/>
-    </Style>
   </Window.Resources>
 
   <Grid x:Name="Root">
@@ -137,12 +131,14 @@
                          Content="{Binding [system], Source={x:Static m:L.I}}"/>
             <RadioButton x:Name="TabGames" Style="{StaticResource Tab}" GroupName="Tabs" Checked="Tab_Checked"
                          Content="{Binding [games], Source={x:Static m:L.I}}"/>
+            <RadioButton x:Name="TabNetwork" Style="{StaticResource Tab}" GroupName="Tabs" Checked="Tab_Checked"
+                         Content="{Binding [network], Source={x:Static m:L.I}}"/>
           </StackPanel>
         </DockPanel>
       </Border>
 
       <!-- list page -->
-      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ScrollViewer x:Name="ListPage" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="32,24,32,32">
 
           <!-- system: what the tweaks are checked against -->
@@ -181,39 +177,14 @@
             </ListBox.GroupStyle>
           </ListBox>
 
-          <!-- games: read-only connection test -->
-          <StackPanel x:Name="DiagPanel" Visibility="Collapsed">
-            <TextBlock Text="{Binding [diag], Source={x:Static m:L.I}}" Style="{StaticResource Label}" FontSize="13" Margin="0,0,0,8"/>
-            <Border Background="{DynamicResource Surface}" CornerRadius="8" Padding="20">
-              <StackPanel>
-                <DockPanel>
-                  <Button x:Name="DiagRun" DockPanel.Dock="Right" Style="{StaticResource Secondary}" VerticalAlignment="Top" Margin="24,0,0,0"
-                          Content="{Binding [diagRun], Source={x:Static m:L.I}}" Click="Diag_Click"/>
-                  <TextBlock Text="{Binding [diagBody], Source={x:Static m:L.I}}" Style="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Muted}"/>
-                </DockPanel>
-                <Grid x:Name="DiagResults" Visibility="Collapsed" Margin="0,16,0,0">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                  </Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [diagLan], Source={x:Static m:L.I}}" Style="{StaticResource Label}"/>
-                    <TextBlock x:Name="DiagLan" Style="{StaticResource SpecValue}" Typography.NumeralAlignment="Tabular"/>
-                  </StackPanel>
-                  <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding [diagWan], Source={x:Static m:L.I}}" Style="{StaticResource Label}"/>
-                    <TextBlock x:Name="DiagWan" Style="{StaticResource SpecValue}" Typography.NumeralAlignment="Tabular"/>
-                  </StackPanel>
-                </Grid>
-                <TextBlock x:Name="DiagVerdict" Style="{StaticResource Body}" FontSize="13" Margin="0,12,0,0" Visibility="Collapsed"/>
-              </StackPanel>
-            </Border>
-          </StackPanel>
         </StackPanel>
       </ScrollViewer>
 
       <!-- detail of the selected tweak -->
-      <Border Grid.Row="2" Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+      <!-- tool pages fill the whole area below the tabs -->
+      <m:NetworkPage x:Name="NetworkPage" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"/>
+
+      <Border x:Name="Detail" Grid.Row="2" Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
         <DockPanel>
           <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Body}" FontSize="12" LineHeight="16" Foreground="{DynamicResource Subtle}" Margin="24,0,24,20">
             <Run Text="{Binding [backupNote], Source={x:Static m:L.I}, Mode=OneWay}"/><LineBreak/>

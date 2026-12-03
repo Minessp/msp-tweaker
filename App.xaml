@@ -59,6 +59,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
       </Style>
 
+      <Style x:Key="SpecValue" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+      </Style>
+
       <Style x:Key="Glyph" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
         <Setter Property="FontSize" Value="14"/>
