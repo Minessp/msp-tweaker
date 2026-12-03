@@ -16,6 +16,8 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- ui/ is a separate Vite project; node_modules must not be globbed into the C# build -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);ui\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,7 +27,28 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="System.Management" Version="11.0.0" />
   </ItemGroup>
+
+  <!-- The web UI is built by Vite and embedded under "ui/"; Shell serves it from https://app.local/ -->
+  <ItemGroup>
+    <UiSource Include="ui\src\**\*;ui\index.html;ui\package.json;ui\vite.config.ts" />
+  </ItemGroup>
+
+  <Target Name="BuildUi" BeforeTargets="BeforeBuild" Inputs="@(UiSource)" Outputs="ui\dist\index.html">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="ui" Condition="!Exists('ui
+ode_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ui" />
+  </Target>
+
+  <!-- separate from BuildUi so the files are embedded even when the incremental build skips Vite -->
+  <Target Name="EmbedUi" AfterTargets="BuildUi" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <!-- qualified metadata, so the batch runs over these files only and not every EmbeddedResource -->
+      <UiFile Include="ui\dist\**\*" />
+      <EmbeddedResource Include="@(UiFile)" LogicalName="ui/%(UiFile.RecursiveDir)%(UiFile.Filename)%(UiFile.Extension)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

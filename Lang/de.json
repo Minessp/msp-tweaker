@@ -240,5 +240,8 @@
 "Message-signaled interrupts (MSI) on GPU and network": "Nachrichtensignalisierte Interrupts (MSI) für GPU und Netzwerk",
 "High DPC latency in LatencyMon pointing at the video or network driver.": "Hohe DPC-Latenz in LatencyMon, die auf den Grafik- oder Netzwerktreiber zeigt.",
 "Swaps line-based interrupts (IRQ, which may be shared) for PCIe messages: no IRQ sharing and lower interrupt latency. Modern NVIDIA, AMD and Intel drivers already enable it; this only changes what is off.": "Ersetzt leitungsbasierte Interrupts (IRQ, eventuell geteilt) durch PCIe-Nachrichten: kein IRQ-Sharing und geringere Interrupt-Latenz. Aktuelle Treiber von NVIDIA, AMD und Intel aktivieren es schon; das ändert nur, was aus ist.",
-"If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Unterstützt das Gerät MSI nicht wirklich, startet es eventuell nicht, sogar mit schwarzem Bildschirm beim Booten. Zur Wiederherstellung: abgesicherter Modus, Msp Tweaker öffnen und zurücksetzen. Neustart nötig."
+"If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Unterstützt das Gerät MSI nicht wirklich, startet es eventuell nicht, sogar mit schwarzem Bildschirm beim Booten. Zur Wiederherstellung: abgesicherter Modus, Msp Tweaker öffnen und zurücksetzen. Neustart nötig.",
+"Home": "Start",
+"Disk": "Datenträger",
+"Maximize": "Maximieren"
 }

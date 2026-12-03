@@ -240,5 +240,8 @@
 "Message-signaled interrupts (MSI) on GPU and network": "GPU ve ağda mesajla bildirilen kesmeler (MSI)",
 "High DPC latency in LatencyMon pointing at the video or network driver.": "LatencyMon'da video veya ağ sürücüsünü gösteren yüksek DPC gecikmesi.",
 "Swaps line-based interrupts (IRQ, which may be shared) for PCIe messages: no IRQ sharing and lower interrupt latency. Modern NVIDIA, AMD and Intel drivers already enable it; this only changes what is off.": "Hat tabanlı kesmeleri (IRQ, paylaşılıyor olabilir) PCIe mesajlarıyla değiştirir: IRQ paylaşımı yok ve kesme gecikmesi daha düşük. Güncel NVIDIA, AMD ve Intel sürücüleri bunu zaten açar; bu yalnızca kapalı olanı değiştirir.",
-"If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Cihaz MSI'yi gerçekten desteklemiyorsa başlamayabilir, hatta açılışta siyah ekran verebilir. Kurtarmak için: Güvenli Mod, Msp Tweaker'ı aç ve geri al. Yeniden başlatma gerekir."
+"If the device does not truly support MSI, it may fail to start, even with a black screen at boot. To recover: Safe Mode, open Msp Tweaker and revert. Requires a reboot.": "Cihaz MSI'yi gerçekten desteklemiyorsa başlamayabilir, hatta açılışta siyah ekran verebilir. Kurtarmak için: Güvenli Mod, Msp Tweaker'ı aç ve geri al. Yeniden başlatma gerekir.",
+"Home": "Ana sayfa",
+"Disk": "Disk",
+"Maximize": "Ekranı kapla"
 }

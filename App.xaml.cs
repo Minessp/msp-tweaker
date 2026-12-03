@@ -36,7 +36,9 @@ public partial class App : Application
             return;
         }
 
-        MainWindow = new MainWindow();
+        if (Sys.RegGet(@"HKCU\Software\msp-tweaker", "lang") is string lang) L.Set(lang);
+        if (!Shell.RuntimeReady()) { Shutdown(1); return; }
+        MainWindow = new Shell();
         MainWindow.Show();
     }
 }

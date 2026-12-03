@@ -50,6 +50,9 @@ public sealed class L : INotifyPropertyChanged
 
     internal static IEnumerable<(string En, string Pt)> LabelTexts => Labels.Values;
 
+    /// Every static label in the current language, for the web UI.
+    public static Dictionary<string, string> AllLabels() => Labels.ToDictionary(kv => kv.Key, kv => T(kv.Value.En, kv.Value.Pt));
+
     public string this[string key] => Labels.TryGetValue(key, out var t) ? T(t.En, t.Pt) : key;
 
     static readonly Dictionary<string, (string En, string Pt)> Labels = new()
@@ -80,6 +83,10 @@ public sealed class L : INotifyPropertyChanged
                            "A cada 5 segundos, limpa a lista standby quando ela passa de 1 GB e a memória livre está abaixo de 1 GB. Só roda com o msp-tweaker aberto."),
         ["timer"] = ("Timer", "Timer"),
         ["debloat"] = ("Debloat", "Debloat"),
+        ["home"] = ("Home", "Início"),
+        ["disk"] = ("Disk", "Disco"),
+        ["maximize"] = ("Maximize", "Maximizar"),
+        ["unknown"] = ("Unknown", "Desconhecido"),
         ["debloatApps"] = ("Preinstalled apps", "Apps pré-instalados"),
         ["debloatAppsBody"] = ("Removes the app for your user. Reinstall puts it back while Windows still keeps a copy; otherwise get it from the Microsoft Store. Apps marked as running in the background are the ones that cost memory and CPU while you play.",
                                "Remove o app para o seu usuário. Reinstalar devolve enquanto o Windows ainda guarda uma cópia; senão, baixe pela Microsoft Store. Os marcados como rodando em segundo plano são os que custam memória e CPU enquanto você joga."),
