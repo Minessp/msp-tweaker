@@ -261,5 +261,11 @@
 "Internet": "İnternet",
 "DNS": "DNS",
 "Runs in the background": "Arka planda çalışır",
-"Windows still reports the old value.": "Windows hâlâ eski değeri gösteriyor."
+"Windows still reports the old value.": "Windows hâlâ eski değeri gösteriyor.",
+"Resolution to keep": "Korunacak çözünürlük",
+"Lower is not always better. On some PCs 0.5 ms makes Sleep(1) overshoot, and a value just above it, around 0.502 to 0.507 ms, wakes closer to 1 ms. Pick a value, keep it, then run the Sleep precision test below.": "Düşük her zaman daha iyi değildir. Bazı bilgisayarlarda 0,5 ms Sleep(1)'in hedefi aşmasına yol açar; hemen üstündeki bir değer, yaklaşık 0,502 ile 0,507 ms, 1 ms'ye daha yakın uyanır. Bir değer seçin, koruyun ve ardından aşağıdaki sleep hassasiyet testini çalıştırın.",
+"Keep {0} ms": "{0} ms koru",
+"msp-tweaker holds {0} ms": "msp-tweaker {0} ms tutuyor",
+"Another app asks for a finer timer, so Windows runs at {0} ms.": "Başka bir uygulama daha ince bir zamanlayıcı istiyor, bu yüzden Windows {0} ms'de çalışıyor.",
+"Dashed line: 1 ms target": "Kesikli çizgi: 1 ms hedefi"
 }

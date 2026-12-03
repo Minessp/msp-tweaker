@@ -13,7 +13,7 @@ namespace MspTweaker;
 sealed class Shell : Window
 {
     const string Origin = "https://app.local/";
-    static readonly Color Back = Color.FromRgb(0x0A, 0x0B, 0x10); // same as --bg in ui/src/app.css
+    static readonly Color Back = Color.FromRgb(0x0C, 0x0E, 0x14); // same as --bg in ui/src/app.css
 
     readonly WebView2 view = new() { DefaultBackgroundColor = System.Drawing.Color.FromArgb(Back.R, Back.G, Back.B) };
     public Bridge Bridge { get; private set; } = null!;

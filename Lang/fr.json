@@ -261,5 +261,11 @@
 "Internet": "Internet",
 "DNS": "DNS",
 "Runs in the background": "Tourne en arrière-plan",
-"Windows still reports the old value.": "Windows indique toujours l'ancienne valeur."
+"Windows still reports the old value.": "Windows indique toujours l'ancienne valeur.",
+"Resolution to keep": "Résolution à conserver",
+"Lower is not always better. On some PCs 0.5 ms makes Sleep(1) overshoot, and a value just above it, around 0.502 to 0.507 ms, wakes closer to 1 ms. Pick a value, keep it, then run the Sleep precision test below.": "Plus bas n'est pas toujours mieux. Sur certains PC, 0,5 ms fait dépasser Sleep(1), et une valeur juste au-dessus, entre 0,502 et 0,507 ms, réveille plus près de 1 ms. Choisissez une valeur, conservez-la, puis lancez le test de précision du sleep ci-dessous.",
+"Keep {0} ms": "Conserver {0} ms",
+"msp-tweaker holds {0} ms": "msp-tweaker maintient {0} ms",
+"Another app asks for a finer timer, so Windows runs at {0} ms.": "Une autre app demande un minuteur plus fin, donc Windows tourne à {0} ms.",
+"Dashed line: 1 ms target": "Ligne pointillée : cible de 1 ms"
 }

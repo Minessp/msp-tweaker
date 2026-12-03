@@ -232,40 +232,60 @@ static class ToolApi
         {
             var (coarsest, finest, now) = TimerRes.Query();
             var held = Sys.TaskExists(TimerRes.Task);
+            var ours = Backup.Has(TimerId);
             var global = GlobalOk();
             return new
             {
-                now = now / 10000.0, finest = finest / 10000.0, coarsest = coarsest / 10000.0,
-                held, canToggle = held ? Backup.Has(TimerId) : global,
-                change = L.T("Logon task ", "Tarefa de logon ") + $"\"{TimerRes.Task}\": {Environment.ProcessPath} --timer\nNtSetTimerResolution({finest})",
-                warn = !global,
+                now, finest, coarsest, // 100 ns units
+                held = held ? HeldUnits() ?? finest : (uint?)null,
+                canChange = held ? ours : global,
+                exe = Environment.ProcessPath,
+                warn = !global || held && !ours,
                 note = !global
                     ? L.T("Turn on Global timer resolution in the System tab first. Without it, Windows 11 gives the fine timer only to msp-tweaker itself.",
                           "Ligue antes a Resolução de timer global na aba Sistema. Sem ela, o Windows 11 dá o timer fino só ao próprio msp-tweaker.")
-                    : held && !Backup.Has(TimerId) ? L.T("Held by a task msp-tweaker did not create, so it cannot revert it.", "Mantido por uma tarefa que o msp-tweaker não criou, então ele não pode reverter.")
+                    : held && !ours ? L.T("Held by a task msp-tweaker did not create, so it cannot revert it.", "Mantido por uma tarefa que o msp-tweaker não criou, então ele não pode reverter.")
                     : held ? null
                     : L.T("Takes effect now and at every logon. msp-tweaker does not need to stay open.",
                           "Vale na hora e em todo logon. O msp-tweaker não precisa ficar aberto."),
             };
         });
 
-        b.OnAsync("timer.hold", async _ =>
+        // units = keep that value (replaces a running task); null = revert
+        b.OnAsync("timer.hold", async p =>
         {
-            if (Sys.TaskExists(TimerRes.Task)) Backup.Restore(TimerId); else Sys.TimerInstall(TimerId);
-            await Task.Delay(500); // the task needs a moment to start before the resolution shows
+            if (p.GetProperty("units").ValueKind == JsonValueKind.Null) Backup.Restore(TimerId);
+            else
+            {
+                var (coarsest, finest, _) = TimerRes.Query();
+                Sys.TimerInstall(TimerId, Math.Clamp(p.GetProperty("units").GetUInt32(), finest, coarsest));
+            }
+            await Task.Delay(600); // the task needs a moment to start before the resolution shows
             return null;
         });
 
         b.On("timer.measure", _ =>
         {
-            var (avg, max) = TimerRes.Measure();
+            var (avg, max, samples) = TimerRes.Measure();
             return new
             {
-                avg, max,
+                avg, max, samples,
                 text = L.F("Sleep(1) takes {0:0.00} ms on average, {1:0.00} ms at worst (100 calls)",
                            "Sleep(1) leva {0:0.00} ms em média, {1:0.00} ms no pior caso (100 chamadas)", avg, max),
             };
         });
+    }
+
+    // the value is the task's argument: "--timer 5070"; tasks from older versions have none
+    static uint? HeldUnits()
+    {
+        try
+        {
+            var xml = Sys.Run(Sys.Schtasks, $"/query /tn \"{TimerRes.Task}\" /xml");
+            var m = System.Text.RegularExpressions.Regex.Match(xml, @"--timer\s+(\d+)");
+            return m.Success ? uint.Parse(m.Groups[1].Value) : null;
+        }
+        catch (InvalidOperationException) { return null; }
     }
 
     // ---- debloat

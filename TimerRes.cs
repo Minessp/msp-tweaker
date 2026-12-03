@@ -23,11 +23,12 @@ static class TimerRes
         return (c, f, cur);
     }
 
-    // resident mode started by the logon task: holds the finest resolution until the task ends
-    public static void Hold()
+    // resident mode started by the logon task: holds the chosen resolution (default: finest) until the task ends
+    public static void Hold(uint? units)
     {
         HonorTimer();
-        Check(NtSetTimerResolution(Query().Finest, true, out _), "NtSetTimerResolution");
+        var (coarsest, finest, _) = Query();
+        Check(NtSetTimerResolution(Math.Clamp(units ?? finest, finest, coarsest), true, out _), "NtSetTimerResolution");
         EmptyWorkingSet(GetCurrentProcess()); // from here on it only sleeps, so its ~45 MB of startup pages can go
         Thread.Sleep(Timeout.Infinite);
     }
@@ -40,20 +41,18 @@ static class TimerRes
     }
 
     /// How long Sleep(1) really takes: the number games with a sleep-based frame limiter live with.
-    public static (double AvgMs, double MaxMs) Measure(int count = 100)
+    public static (double AvgMs, double MaxMs, double[] Samples) Measure(int count = 100)
     {
         HonorTimer(); // measure what a foreground game gets, not what this window gets while covered
         var sw = new Stopwatch();
-        double sum = 0, max = 0;
+        var samples = new double[count];
         for (var i = 0; i < count; i++)
         {
             sw.Restart();
             Thread.Sleep(1);
-            var ms = sw.Elapsed.TotalMilliseconds;
-            sum += ms;
-            max = Math.Max(max, ms);
+            samples[i] = sw.Elapsed.TotalMilliseconds;
         }
-        return (sum / count, max);
+        return (samples.Average(), samples.Max(), samples);
     }
 
     static void Check(int status, string what)

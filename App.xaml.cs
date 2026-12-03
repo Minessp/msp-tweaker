@@ -22,9 +22,10 @@ public partial class App : Application
         }
 
         // resident mode started by the timer logon task: no window, holds the timer until the task ends
-        if (e.Args.Contains("--timer"))
+        // "--timer 5070" holds 0.507 ms; a bare "--timer" (tasks made by older versions) holds the finest
+        if (Array.IndexOf(e.Args, "--timer") is >= 0 and var ti)
         {
-            TimerRes.Hold();
+            TimerRes.Hold(ti + 1 < e.Args.Length && uint.TryParse(e.Args[ti + 1], out var units) ? units : null);
             return;
         }
 

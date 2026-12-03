@@ -261,5 +261,11 @@
 "Internet": "الإنترنت",
 "DNS": "DNS",
 "Runs in the background": "يعمل في الخلفية",
-"Windows still reports the old value.": "لا يزال Windows يعرض القيمة القديمة."
+"Windows still reports the old value.": "لا يزال Windows يعرض القيمة القديمة.",
+"Resolution to keep": "الدقة المطلوب الإبقاء عليها",
+"Lower is not always better. On some PCs 0.5 ms makes Sleep(1) overshoot, and a value just above it, around 0.502 to 0.507 ms, wakes closer to 1 ms. Pick a value, keep it, then run the Sleep precision test below.": "الأقل ليس دائمًا الأفضل. في بعض الأجهزة تجعل 0.5 مللي ثانية الدالة Sleep(1) تتجاوز الهدف، وقيمة أعلى بقليل، بين 0.502 و0.507 مللي ثانية، تستيقظ أقرب إلى 1 مللي ثانية. اختر قيمة واحتفظ بها، ثم شغّل اختبار دقة sleep أدناه.",
+"Keep {0} ms": "الإبقاء على {0} مللي ثانية",
+"msp-tweaker holds {0} ms": "يحافظ msp-tweaker على {0} مللي ثانية",
+"Another app asks for a finer timer, so Windows runs at {0} ms.": "يطلب تطبيق آخر مؤقتًا أدق، لذا يعمل Windows على {0} مللي ثانية.",
+"Dashed line: 1 ms target": "الخط المتقطع: الهدف 1 مللي ثانية"
 }

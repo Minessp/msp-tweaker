@@ -274,7 +274,7 @@ static class Sys
     [DllImport("wlanapi.dll")] static extern void WlanFreeMemory(IntPtr memory);
 
     public const string WifiTask = "msp-tweaker Wi-Fi scan guard";
-    static readonly string Schtasks = Path.Combine(Environment.SystemDirectory, "schtasks.exe");
+    public static readonly string Schtasks = Path.Combine(Environment.SystemDirectory, "schtasks.exe");
 
     // Windows turns background scan back on after every reconnect, and the setting only lasts while our WLAN handle is open,
     // so this runs as a resident process started by a logon task.
@@ -308,7 +308,12 @@ static class Sys
     }
 
     public static void WifiGuardInstall(string id) => TaskInstall(id, WifiTask, "--wifi-guard");
-    public static void TimerInstall(string id) => TaskInstall(id, TimerRes.Task, "--timer");
+    // a new value replaces the running task; the backup keeps the state from before the first install
+    public static void TimerInstall(string id, uint units)
+    {
+        TaskRemove(TimerRes.Task);
+        TaskInstall(id, TimerRes.Task, $"--timer {units}");
+    }
 
     // logon task that starts this exe in a resident mode; Revert deletes the task, which ends the process
     static void TaskInstall(string id, string task, string arg)
