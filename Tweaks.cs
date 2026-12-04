@@ -752,7 +752,7 @@ static class Catalog
             },
             Impact.Small),
 
-        new("gamemode", Gpu, Stripe.None,
+        new("gamemode", Priority, Stripe.None,
             new("Game Mode on", "Modo de Jogo ligado"),
             new("Everyone, unless a game misbehaves with it.",
                 "Todos, a não ser que algum jogo funcione mal com ele."),
@@ -766,7 +766,7 @@ static class Catalog
             id => Sys.RegSet(id, GameBar, "AutoGameModeEnabled", 1),
             Impact.Small),
 
-        new("bg-apps", Gpu, Stripe.None,
+        new("bg-apps", Services, Stripe.None,
             new("Store apps do not run in the background", "Apps da Store não rodam em segundo plano"),
             new("PCs with little RAM, or many Store apps installed.",
                 "PCs com pouca RAM, ou muitos apps da Store instalados."),
