@@ -2,6 +2,24 @@
 import { emit } from './api';
 
 const labels: Record<string, string> = {
+  diskPick: "Pick a drive to see what fills it.",
+  diskFree: "{0} free of {1}",
+  diskReadingMft: "Reading the master file table of",
+  diskWalking: "Walking the folders of",
+  diskRecords: "{0} of {1} records",
+  diskItems: "{0} items so far",
+  diskStop: "Stop",
+  diskDone: "{0} in {1} files, mapped in {2} s.",
+  diskMethodMft: "Read straight from the NTFS master file table.",
+  diskMethodWalk: "Read folder by folder. On NTFS drives, running as administrator reads the master file table instead, which is much faster.",
+  diskContents: "Contents",
+  diskTypes: "File types",
+  diskNoExt: "No extension",
+  diskShow: "Show in Explorer",
+  diskDelete: "Move to Recycle Bin",
+  diskDeleteAsk: "Move this to the Recycle Bin?",
+  diskDeleteBody: "{0} is freed once you empty the Recycle Bin; until then you can restore it from there. Programs that still use it may stop working.",
+  diskHint: "Click a block to select it. Double-click to open its folder.",
   memInUse: "In use",
   memStandby: "Standby (file cache)",
   memModified: "Modified",
@@ -162,6 +180,36 @@ export async function mock(method: string, p: any): Promise<unknown> {
     case 'mem.empty': case 'mem.clear': case 'mem.trim':
       await new Promise((r) => setTimeout(r, 600));
       return 'Done. Standby went from 1.9 GB to 120 MB.';
+    case 'disk.drives':
+      return [{ root: 'C:\\', label: 'Windows', format: 'NTFS', total: 1000e9, free: 553e9 }, { root: 'D:\\', label: 'Games', format: 'NTFS', total: 2000e9, free: 610e9 }];
+    case 'disk.scan':
+      for (let i = 1; i <= 12; i++) setTimeout(() => emit('disk.progress', { done: i * 200000, total: 2451968, method: 'mft' }), i * 90);
+      await new Promise((r) => setTimeout(r, 1200));
+      return { root: p.root, method: 'mft', ms: 6507, rootId: 5, size: 445e9, files: 1607117 };
+    case 'disk.tree': {
+      // a deterministic fake drive: a few big folders, each with files of the common types
+      let seed = (p.id ?? 5) * 7919 + 1;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const types = ['rpf', '', 'dll', 'ucas', 'exe', 'pak', 'mp4', 'jpg', 'zip', 'sys', 'log', 'dat', 'json'];
+      let id = 100 + (p.id ?? 5) * 1000;
+      const make = (name: string, depth: number, size: number): any => {
+        if (depth === 0 || size < 4e8) {
+          const ext = types[Math.floor(rnd() ** 2 * types.length)];
+          return { id: id++, name: name + (ext ? '.' + ext : ''), size, files: 1, dir: false, ext, kids: null };
+        }
+        const n = 3 + Math.floor(rnd() * 9);
+        const w = Array.from({ length: n }, () => rnd() ** 2.2 + 0.01);
+        const sum = w.reduce((a, b) => a + b, 0);
+        const kids = w.map((x, i) => make(`${name.split(' ')[0]}${i}`, depth - 1, (size * x) / sum)).sort((a, b) => b.size - a.size);
+        return { id: id++, name, size, files: kids.reduce((a: number, k: any) => a + k.files, 0), dir: true, ext: null, kids };
+      };
+      const names = ['Program Files', 'Users', 'Windows', 'pagefile.sys', 'ProgramData', '$Recycle.Bin', 'Program Files (x86)'];
+      const sizes = [205e9, 136e9, 29e9, 16e9, 8.8e9, 8.4e9, 7.3e9];
+      const kids = names.map((n, i) => (n.includes('.sys') ? { id: 40 + i, name: n, size: sizes[i], files: 1, dir: false, ext: 'sys', kids: null } : make(n, 5, sizes[i])));
+      return { path: [{ id: 5, name: 'C:\\' }], node: { id: 5, name: 'C:\\', size: sizes.reduce((a, b) => a + b, 0), files: 1607117, dir: true, ext: null, kids } };
+    }
+    case 'disk.exts':
+      return [['rpf', 122e9, 207], ['', 51e9, 169180], ['dll', 42e9, 47117], ['ucas', 42e9, 146], ['exe', 29e9, 6519], ['pak', 21e9, 812], ['mp4', 12e9, 301], ['sys', 17e9, 900], ['jpg', 6e9, 40211], ['zip', 5e9, 77], ['log', 2e9, 9120], ['dat', 1.5e9, 3100], ['json', 0.4e9, 22000]].map(([ext, size, count]) => ({ ext, size, count }));
     case 'game.fortnite':
       return 'C:\Program Files\Epic Games\Fortnite';
     default:

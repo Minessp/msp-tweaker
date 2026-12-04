@@ -31,6 +31,7 @@ sealed class Bridge
 
     public T Ui<T>(Func<T> f) => window.Dispatcher.Invoke(f);
     public void Ui(Action f) => window.Dispatcher.Invoke(f);
+    public IntPtr Hwnd() => Ui(() => new System.Windows.Interop.WindowInteropHelper(window).Handle);
 
     /// Push live data to the page; safe from any thread.
     public void Emit(string ev, object? data)

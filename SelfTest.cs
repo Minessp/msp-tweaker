@@ -34,6 +34,15 @@ static class SelfTest
         var b = Sys.ParseBcd(bcd.Replace("\n", "\r\n"));
         Check(b["hypervisorlaunchtype"] == "Auto" && b.ContainsKey("USEPLATFORMCLOCK") && b.Count == 4, "ParseBcd skips the header and handles CRLF");
 
+        Check(MftFixture(), "MFT record: fixup, long name over the DOS alias, $DATA size");
+        var runs = DiskScan.Runs([0x21, 0x18, 0x34, 0x56, 0x11, 0x05, 0xF0, 0x00], 0);
+        Check(runs.Count == 2 && runs[0] == (0x5634, 0x18) && runs[1] == (0x5634 - 16, 5), "MFT run list with a negative offset");
+        var tree = new DiskTree { Root = @"X:\", RootId = 0, Name = [@"X:\", "a", "b.txt", "c.TXT", "lost"], Parent = [0, 0, 1, 0, 9],
+            Size = [0, 0, 100, 50, 7], Dir = [true, true, false, false, false], Files = new int[5] };
+        tree.Finish();
+        Check(tree.Size[0] == 150 && tree.Files[0] == 2 && tree.Size[1] == 100 && tree.Exts["txt"] == (150, 2) && tree.PathOf(2) == @"X:\a\b.txt", "disk tree sums sizes bottom-up and skips orphans");
+        tree.Remove(2);
+        Check(tree.Size[0] == 50 && tree.Size[1] == 0 && tree.Files[0] == 1 && tree.FirstChild[1] == -1, "disk tree removal updates every ancestor");
         Check(Catalog.All.Select(t => t.Id).Distinct().Count() == Catalog.All.Length, "tweak ids are unique (they key the backups)");
         Check(Sys.Encode(Sys.Decode("dword:2")) == "dword:2" && Sys.Decode("sz:a=1;b") is "a=1;b" && Sys.Decode(null) is null, "backup Encode/Decode");
 
@@ -67,4 +76,36 @@ static class SelfTest
 
     // "{0}", "{1:t}" and the like, sorted: a translation must keep exactly the holes of its English key
     static string Holes(string s) => string.Join(",", System.Text.RegularExpressions.Regex.Matches(s, @"\{\d[^}]*\}").Select(m => m.Value).Order());
+
+    // a 1 KB FILE record with two strides, a DOS and a Win32 name, and non-resident $DATA
+    static bool MftFixture()
+    {
+        var r = new byte[1024];
+        void W16(int at, int v) { r[at] = (byte)v; r[at + 1] = (byte)(v >> 8); }
+        void W32(int at, long v) { for (var i = 0; i < 4; i++) r[at + i] = (byte)(v >> (8 * i)); }
+        void W64(int at, long v) { for (var i = 0; i < 8; i++) r[at + i] = (byte)(v >> (8 * i)); }
+        "FILE"u8.CopyTo(r);
+        W16(4, 0x30); W16(6, 3); W16(0x14, 0x38); W16(0x16, 1);
+        var off = 0x38;
+        foreach (var (name, ns) in new[] { ("PROGRA~1", 2), ("Program Files", 1) })
+        {
+            var len = (0x18 + 0x42 + name.Length * 2 + 7) & ~7;
+            W32(off, 0x30); W32(off + 4, len); W32(off + 0x10, 0x42 + name.Length * 2); W16(off + 0x14, 0x18);
+            W64(off + 0x18, 5 | (1L << 48));
+            r[off + 0x18 + 0x40] = (byte)name.Length; r[off + 0x18 + 0x41] = (byte)ns;
+            System.Text.Encoding.Unicode.GetBytes(name).CopyTo(r, off + 0x18 + 0x42);
+            off += len;
+        }
+        W32(off, 0x80); W32(off + 4, 0x48); r[off + 8] = 1; W16(off + 0x20, 0x40); W64(off + 0x30, 12345);
+        r[off + 0x40] = 0x11; r[off + 0x41] = 1; r[off + 0x42] = 9;
+        off += 0x48;
+        W32(off, unchecked((int)0xFFFFFFFF));
+        // update sequence: the real bytes move into the array, the sequence number takes their place
+        W16(0x30, 7);
+        for (var i = 1; i <= 2; i++) { r[0x30 + i * 2] = r[i * 512 - 2]; r[0x30 + i * 2 + 1] = r[i * 512 - 1]; W16(i * 512 - 2, 7); }
+        r[0x30 + 4] = 0xAB; // a byte the fixup must restore
+        if (!DiskScan.ParseRecord(r, out var rec)) return false;
+        return rec.InUse && !rec.IsDir && rec.Base == -1 && rec.Name == "Program Files" && rec.Parent == 5 && rec.Size == 12345 && rec.HasSize
+            && r[1022] == 0xAB && DiskScan.DataRuns(r) is [(9, 1)];
+    }
 }

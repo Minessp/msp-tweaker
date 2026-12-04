@@ -66,7 +66,7 @@ sealed class Shell : Window
         Bridge = new Bridge(web, this);
         Api.Register(Bridge, this);
         TweakApi.Register(Bridge);
-        ToolApi.Register(Bridge);
+        ToolApi.Register(Bridge); DiskApi.Register(Bridge);
         // --page=<section> opens on that page (screenshots and tests)
         var page = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--page="))?[7..];
         web.Navigate(Origin + "index.html" + (page is null ? "" : "#" + Uri.EscapeDataString(page)));

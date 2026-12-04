@@ -4,7 +4,7 @@
   import Sidebar from './lib/Sidebar.svelte';
   import TitleBar from './lib/TitleBar.svelte';
   import Home from './pages/Home.svelte';
-  import Placeholder from './pages/Placeholder.svelte';
+  import Disk from './pages/Disk.svelte';
   import Tweaks from './pages/Tweaks.svelte';
   import Network from './pages/Network.svelte';
   import Memory from './pages/Memory.svelte';
@@ -37,8 +37,8 @@
             <Timer />
           {:else if app.section === 'debloat'}
             <Debloat />
-          {:else}
-            <Placeholder title={t(app.section)} />
+          {:else if app.section === 'disk'}
+            <Disk />
           {/if}
         </section>
       {/key}
